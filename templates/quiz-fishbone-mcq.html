@@ -241,31 +241,6 @@
       color: #c62828;
       border: 2px solid var(--danger);
     }
-    .results-breakdown {
-      background: rgba(47, 97, 243, 0.05);
-      border-left: 4px solid var(--primary);
-      padding: 16px;
-      border-radius: 6px;
-      margin: 16px 0;
-      display: none;
-    }
-    .results-breakdown.show { display: block; }
-    .results-breakdown h4 { margin: 0 0 12px 0; font-size: 16px; color: var(--ink); }
-    .results-item {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 12px;
-      padding: 12px;
-      background: white;
-      border-radius: 6px;
-      font-size: 14px;
-      border-left: 4px solid #ccc;
-    }
-    .results-item.correct { border-left-color: var(--green); background: rgba(76, 175, 80, 0.05); }
-    .results-item.incorrect { border-left-color: var(--danger); background: rgba(244, 67, 54, 0.05); }
-    .results-label { font-weight: 600; margin-bottom: 4px; }
-    .results-content { font-size: 13px; line-height: 1.5; }
     .actions { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
     .btn {
       padding: 14px 28px;
@@ -328,7 +303,6 @@
       .btn { width: 100%; min-width: unset; }
       .score-display { font-size: 48px; }
       .score-message { font-size: 20px; }
-      .results-item { grid-template-columns: 1fr; }
     }
     @supports (padding-top: env(safe-area-inset-top)) {
       body { 
@@ -371,10 +345,6 @@
         <div class="feedback-section" id="feedbackSection">
           <div id="feedbackText"></div>
         </div>
-        <div class="results-breakdown" id="resultsBreakdown">
-          <h4>Results Breakdown:</h4>
-          <div id="breakdownContent"></div>
-        </div>
         <div class="actions">
           <button class="btn btn-primary" id="submitBtn">Submit Answer</button>
           <button class="btn btn-secondary hidden" id="nextBtn">Next Question</button>
@@ -400,6 +370,6 @@
   <!-- PWA Utilities -->
   <script src="/static/js/pwa-utils.js"></script>
   <script src="/static/fishbone-utils.js?v=5"></script>
-  <script src="/static/quiz-fishbone-mcq.js?v=5"></script>
+  <script src="/static/quiz-fishbone-mcq.js?v=6"></script>
 </body>
 </html>

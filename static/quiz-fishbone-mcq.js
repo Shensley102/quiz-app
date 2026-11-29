@@ -83,7 +83,6 @@ function displayQuestion() {
 
   // Clear previous state
   clearFeedback();
-  hideResultsBreakdown();
 
   const display = $('fishboneDisplay');
   renderDiagram(display, categoryOrder[currentQuestionIndex]);
@@ -157,7 +156,6 @@ function handleSubmit() {
   const display = $('fishboneDisplay');
   showDiagramReview(display, breakdown.details);
   showFeedback(isCorrect);
-  showResultsBreakdown(breakdown);
 
   disableSubmit();
   showNextButton();
@@ -202,35 +200,10 @@ function showFeedback(isCorrect) {
   }
 }
 
-// Show results breakdown
-function showResultsBreakdown(breakdown) {
-  const resultsBreakdown = $('resultsBreakdown');
-  const breakdownContent = $('breakdownContent');
-
-  resultsBreakdown.classList.add('show');
-
-  const items = breakdown.details.map(({ correct, userAnswer, correctAnswer }, index) => `
-    <div class="results-item ${correct ? 'correct' : 'incorrect'}">
-      <div><strong>Place ${index + 1}:</strong></div>
-      <div>
-        <div>Your answer: <strong>${escapeXML(userAnswer)}</strong></div>
-        <div>Correct answer: <strong>${escapeXML(correctAnswer)}</strong></div>
-      </div>
-    </div>`).join('');
-
-  breakdownContent.innerHTML = `${items}
-    <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.1); font-weight: 700;">You got ${breakdown.correct}/${breakdown.total} correct (${breakdown.percentage}%)</div>`;
-}
-
 // Clear feedback
 function clearFeedback() {
   const feedbackSection = $('feedbackSection');
   feedbackSection.classList.remove('show');
-}
-
-// Hide results breakdown
-function hideResultsBreakdown() {
-  $('resultsBreakdown').classList.remove('show');
 }
 
 // Show error
