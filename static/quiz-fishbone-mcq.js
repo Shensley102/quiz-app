@@ -7,6 +7,60 @@
 
 const $ = (id) => document.getElementById(id);
 
+// Each position follows LAB_DATA order: [image x, image y, optional x/y offsets in rem].
+const diagramLayouts = {
+  CBC: {
+    width: 423, height: 232, minWidth: '27rem', fieldWidth: '7.5rem',
+    positions: [
+      [160, 95, -5.875, 0], // WBC: left fork
+      [202, 95, 0, -3.625], // Hgb: above the spine
+      [202, 95, 0, 3.625],  // Hct: below the spine
+      [244, 95, 5.875, 0]   // Platelets: right fork
+    ]
+  },
+  BMP: {
+    width: 514, height: 172, minWidth: '46.25rem', fieldWidth: '6.875rem',
+    positions: [
+      [130, 35],  // Na
+      [130, 118], // K
+      [221, 35],  // Cl
+      [221, 118], // CO₂
+      [312, 35],  // BUN
+      [312, 119], // Creatinine
+      [401, 79],  // Glucose: inside the fork
+      [443, 126]  // Calcium: below and to the right of the fork
+    ]
+  },
+  Liver: {
+    width: 261, height: 162, minWidth: '26.25rem', fieldWidth: '6.875rem',
+    positions: [
+      [50, 71],   // AST: left
+      [182, 71],  // ALT: right
+      [116, 123], // ALP: bottom
+      [116, 20]   // Total bilirubin: top
+    ]
+  },
+  Coagulation: {
+    width: 200, height: 132, minWidth: '24rem', fieldWidth: '5.5rem',
+    positions: [
+      [53, 30],   // PT: above the spine
+      [149, 63],  // INR: inside the fork
+      [174, 18],  // aPTT: above and to the right of the fork
+      [53, 92]    // PTT: below the spine
+    ]
+  },
+  ABG: {
+    width: 465, height: 123, minWidth: '43.25rem', fieldWidth: '5.5rem',
+    positions: [
+      [35, 65],   // pH
+      [122, 65],  // PaCO₂
+      [210, 65],  // HCO₃⁻
+      [298, 65],  // PaO₂
+      [394, 65]   // O₂ saturation
+    ]
+  }
+};
+
 // State
 let currentQuestionIndex = 0;
 const categoryOrder = getCategoryOrder();
@@ -25,7 +79,7 @@ function initQuiz() {
 // Display current question
 function displayQuestion() {
   const categoryKey = categoryOrder[currentQuestionIndex];
-  const category = LAB_DATA[categoryKey];
+  const { width, height, minWidth, fieldWidth, positions } = diagramLayouts[categoryKey];
 
   // Update progress
   $('currentQuestion').textContent = currentQuestionIndex + 1;
@@ -36,115 +90,28 @@ function displayQuestion() {
   clearFeedback();
   hideResultsBreakdown();
 
-  // Render fishbone image as background with positioned dropdowns
-  const imagePath = `/static/images/fishbone-${categoryKey.toLowerCase()}.png`;
-  const correctLabNames = getCorrectLabNames(categoryKey);
-  const positionLabels = correctLabNames.map((_, idx) => `Place ${idx + 1}`);
-  
-  // Build the fishbone container with background image and positioned dropdowns
-  let fishboneHTML = `<div style="position: relative; width: 100%; padding-bottom: 50%; background-image: url('${imagePath}'); background-size: contain; background-repeat: no-repeat; background-position: center;">
-    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;">`;
-  
-  // Position dropdowns based on place number and total count - ON the fishbone branches
-  const totalPlaces = correctLabNames.length;
-  correctLabNames.forEach((labName, idx) => {
-    let topPercent, leftPercent;
-    
-    // Calculate positions based on total places - ON the fishbone branches
-    if (totalPlaces <= 4) {
-      // Standard 4-place positioning - ON branches
-      const positions = [
-        { top: 25, left: 25 },   // Place 1 - top left branch
-        { top: 25, left: 75 },   // Place 2 - top right branch
-        { top: 75, left: 75 },   // Place 3 - bottom right branch
-        { top: 50, left: 50 }    // Place 4 - center
-      ];
-      const pos = positions[idx] || { top: 50, left: 50 };
-      topPercent = pos.top;
-      leftPercent = pos.left;
-    } else if (totalPlaces === 5) {
-      // 5-place positioning - ON branches
-      const positions = [
-        { top: 20, left: 20 },   // Place 1 - top left
-        { top: 20, left: 80 },   // Place 2 - top right
-        { top: 80, left: 80 },   // Place 3 - bottom right
-        { top: 80, left: 50 },   // Place 4 - bottom center
-        { top: 50, left: 50 }    // Place 5 - center
-      ];
-      const pos = positions[idx] || { top: 50, left: 50 };
-      topPercent = pos.top;
-      leftPercent = pos.left;
-    } else if (totalPlaces === 6) {
-      // 6-place positioning - ON branches
-      const positions = [
-        { top: 15, left: 20 },   // Place 1 - top left
-        { top: 15, left: 80 },   // Place 2 - top right
-        { top: 85, left: 80 },   // Place 3 - bottom right
-        { top: 50, left: 85 },   // Place 4 - right center
-        { top: 30, left: 50 },   // Place 5 - top center
-        { top: 70, left: 50 }    // Place 6 - bottom center
-      ];
-      const pos = positions[idx] || { top: 50, left: 50 };
-      topPercent = pos.top;
-      leftPercent = pos.left;
-    } else if (totalPlaces === 7) {
-      // 7-place positioning (Electrolytes) - ON branches
-      const positions = [
-        { top: 20, left: 20 },   // Place 1 - top left
-        { top: 40, left: 35 },   // Place 2 - middle left
-        { top: 20, left: 80 },   // Place 3 - top right
-        { top: 50, left: 85 },   // Place 4 - right center
-        { top: 40, left: 65 },   // Place 5 - middle right
-        { top: 60, left: 50 },   // Place 6 - bottom center
-        { top: 80, left: 35 }    // Place 7 - bottom left
-      ];
-      const pos = positions[idx] || { top: 50, left: 50 };
-      topPercent = pos.top;
-      leftPercent = pos.left;
-    } else {
-      // 8-place positioning - ON branches
-      const positions = [
-        { top: 15, left: 20 },   // Place 1 - top left
-        { top: 35, left: 20 },   // Place 2 - middle left
-        { top: 80, left: 20 },   // Place 3 - bottom left
-        { top: 50, left: 85 },   // Place 4 - right center
-        { top: 15, left: 80 },   // Place 5 - top right
-        { top: 35, left: 80 },   // Place 6 - middle right
-        { top: 75, left: 80 },   // Place 7 - bottom right
-        { top: 90, left: 50 }    // Place 8 - bottom center
-      ];
-      const pos = positions[idx] || { top: 50, left: 50 };
-      topPercent = pos.top;
-      leftPercent = pos.left;
-    }
-    
-    fishboneHTML += `<div style="position: absolute; top: ${topPercent}%; left: ${leftPercent}%; transform: translate(-50%, -50%); pointer-events: all; width: 140px;">
-      <label style="font-weight: 700; font-size: 12px; color: #1a1a1a; display: block; margin-bottom: 4px;">Place ${idx + 1}</label>
-      <select id="branch-${idx}" class="fishbone-dropdown" data-branch="${idx}" style="width: 100%; padding: 8px 6px; font-size: 13px; border: 2px solid #e0e0e0; border-radius: 6px; cursor: pointer;">
-        <option value="Select">Select</option>
-      </select>
+  const display = $('fishboneDisplay');
+  const previousAnswers = quizAnswers[currentQuestionIndex] || [];
+  const fields = positions.map(([x, y, offsetX = 0, offsetY = 0], index) => {
+    const left = `calc(${(x / width) * 100}% + ${offsetX}rem)`;
+    const top = `calc(${(y / height) * 100}% + ${offsetY}rem)`;
+    return `
+      <div class="fishbone-place" style="left: ${left}; top: ${top};">
+        <label for="branch-${index}">Place ${index + 1}</label>
+        ${generateDropdownHTML(index, categoryKey, previousAnswers[index])}
+      </div>`;
+  }).join('');
+
+  display.innerHTML = `
+    <div class="fishbone-diagram" data-category="${categoryKey}"
+      style="--diagram-min-width: ${minWidth}; --field-width: ${fieldWidth};">
+      <img src="/static/images/fishbone-${categoryKey.toLowerCase()}.png"
+        width="${width}" height="${height}" alt="">
+      ${fields}
     </div>`;
-  });
-  
-  fishboneHTML += `</div></div>`;
-  $('fishboneDisplay').innerHTML = fishboneHTML;
-  
-  // Now populate the dropdowns
-  const dropdowns = document.querySelectorAll('.fishbone-dropdown');
-  dropdowns.forEach((dropdown, idx) => {
-    category.labs.forEach(lab => {
-      const option = document.createElement('option');
-      option.value = lab.name;
-      option.textContent = lab.name;
-      dropdown.appendChild(option);
-    });
+  display.scrollLeft = 0;
 
-    // Restore previous answer if exists
-    if (quizAnswers[currentQuestionIndex]) {
-      dropdown.value = quizAnswers[currentQuestionIndex][idx] || 'Select';
-    }
-
-    // Add change listener
+  display.querySelectorAll('.fishbone-dropdown').forEach(dropdown => {
     dropdown.addEventListener('change', () => {
       clearFeedback();
       hideResultsBreakdown();
@@ -280,7 +247,6 @@ function showError(message) {
 // Enable/disable submit
 function disableSubmit() {
   $('submitBtn').disabled = true;
-  $('submitBtn').style.opacity = '0.5';
 }
 
 function enableSubmit() {
@@ -358,7 +324,8 @@ function handleRestart() {
   
   quizContent.style.display = 'block';
   finalResults.classList.remove('show');
-  
+
+  hideNextButton();
   displayQuestion();
   quizContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -376,8 +343,8 @@ $('homeBtn').addEventListener('click', handleHome);
 
 // Keyboard support
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') {
-    if (!$('submitBtn').hidden && !$('submitBtn').disabled) {
+  if (e.key === 'Enter' && !e.target.closest?.('select, button')) {
+    if (!$('submitBtn').classList.contains('hidden') && !$('submitBtn').disabled) {
       handleSubmit();
     } else if (!$('nextBtn').classList.contains('hidden')) {
       handleNext();
