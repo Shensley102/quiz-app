@@ -153,7 +153,18 @@
       border-radius: 10px;
       overflow-x: auto;
     }
-    .fishbone-container svg, .fishbone-container img { display: block; margin: 0 auto; }
+    .fishbone-diagram {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 1;
+    }
+    .fishbone-diagram > svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
     .inputs-section {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -336,7 +347,7 @@
   
   <!-- PWA Utilities -->
   <script src="/static/js/pwa-utils.js"></script>
-  <script src="/static/fishbone-utils.js"></script>
-  <script src="/static/quiz-fishbone-fill.js"></script>
+  <script src="/static/fishbone-utils.js?v=3"></script>
+  <script src="/static/quiz-fishbone-fill.js?v=3"></script>
 </body>
 </html>

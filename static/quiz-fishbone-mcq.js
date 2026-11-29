@@ -7,10 +7,10 @@
 
 const $ = (id) => document.getElementById(id);
 
-// Each position follows LAB_DATA order: [image x, image y, optional x/y offsets in rem].
+// Each position follows LAB_DATA order: [SVG x, SVG y, optional x/y offsets in rem].
 const diagramLayouts = {
   CBC: {
-    width: 423, height: 232, minWidth: '27rem', fieldWidth: '7.5rem',
+    minWidth: '27rem', fieldWidth: '7.5rem',
     positions: [
       [160, 95, -5.875, 0], // WBC: left fork
       [202, 95, 0, -3.625], // Hgb: above the spine
@@ -19,7 +19,7 @@ const diagramLayouts = {
     ]
   },
   BMP: {
-    width: 514, height: 172, minWidth: '46.25rem', fieldWidth: '6.875rem',
+    minWidth: '46.25rem', fieldWidth: '6.875rem',
     positions: [
       [130, 35],  // Na
       [130, 118], // K
@@ -32,7 +32,7 @@ const diagramLayouts = {
     ]
   },
   Liver: {
-    width: 261, height: 162, minWidth: '26.25rem', fieldWidth: '6.875rem',
+    minWidth: '26.25rem', fieldWidth: '6.875rem',
     positions: [
       [50, 71],   // AST: left
       [182, 71],  // ALT: right
@@ -41,7 +41,7 @@ const diagramLayouts = {
     ]
   },
   Coagulation: {
-    width: 200, height: 132, minWidth: '24rem', fieldWidth: '5.5rem',
+    minWidth: '24rem', fieldWidth: '5.5rem',
     positions: [
       [53, 30],   // PT: above the spine
       [149, 63],  // INR: inside the fork
@@ -50,7 +50,7 @@ const diagramLayouts = {
     ]
   },
   ABG: {
-    width: 465, height: 123, minWidth: '43.25rem', fieldWidth: '5.5rem',
+    minWidth: '43.25rem', fieldWidth: '5.5rem',
     positions: [
       [35, 65],   // pH
       [122, 65],  // PaCO₂
@@ -79,7 +79,8 @@ function initQuiz() {
 // Display current question
 function displayQuestion() {
   const categoryKey = categoryOrder[currentQuestionIndex];
-  const { width, height, minWidth, fieldWidth, positions } = diagramLayouts[categoryKey];
+  const { width, height } = FISHBONE_DIAGRAMS[categoryKey];
+  const { minWidth, fieldWidth, positions } = diagramLayouts[categoryKey];
 
   // Update progress
   $('currentQuestion').textContent = currentQuestionIndex + 1;
@@ -105,8 +106,7 @@ function displayQuestion() {
   display.innerHTML = `
     <div class="fishbone-diagram" data-category="${categoryKey}"
       style="--diagram-min-width: ${minWidth}; --field-width: ${fieldWidth};">
-      <img src="/static/images/fishbone-${categoryKey.toLowerCase()}.png"
-        width="${width}" height="${height}" alt="">
+      ${generateFishboneSVG(categoryKey)}
       ${fields}
     </div>`;
   display.scrollLeft = 0;

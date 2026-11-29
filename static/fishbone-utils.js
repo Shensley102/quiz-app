@@ -81,80 +81,48 @@ function getCorrectLabRanges(categoryKey) {
   return category.labs.map(lab => lab.units);
 }
 
-// Generate SVG Fishbone Diagram - DIAMOND PATTERN LAYOUT
-function generateFishboneSVG(categoryKey, highlightMode = false) {
-  const category = LAB_DATA[categoryKey];
-  if (!category) return '';
+// The viewBox coordinates also define the placement grid for the quiz controls.
+const FISHBONE_DIAGRAMS = {
+  CBC: {
+    width: 423,
+    height: 232,
+    strokeWidth: 4.2,
+    path: 'M106.5 31.2 L161.2 95.2 H243.9 L298.3 31.2 M106 160.4 L161.2 95.2 M243.9 95.2 L298 160.1'
+  },
+  BMP: {
+    width: 514,
+    height: 172,
+    strokeWidth: 3.75,
+    path: 'M96 79.4 H340 M173.6 32 V127 M270.7 32 V127 M388 20.6 L340 79.4 L386 133'
+  },
+  Liver: {
+    width: 261,
+    height: 162,
+    strokeWidth: 4,
+    path: 'M68 30.8 L163.6 110.6 M69.8 111.2 L164.2 31.5'
+  },
+  Coagulation: {
+    width: 200,
+    height: 132,
+    strokeWidth: 3.6,
+    path: 'M27.3 60.1 H97 M148.8 11.5 L97 60.1 L158.3 106.2'
+  },
+  ABG: {
+    width: 465,
+    height: 123,
+    strokeWidth: 3.5,
+    path: 'M63 98 L95 32 M151.3 97.7 L183.1 32.1 M239.5 97.7 L271.3 32.2 M327.1 99.5 L359 33.5'
+  }
+};
 
-  const labs = category.labs;
-  const labCount = labs.length;
-
-  // SVG dimensions
-  const width = 900;
-  const height = 350;
-  const centerX = width / 2;
-  const centerY = height / 2;
-
-  let svg = `<svg width="100%" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" style="max-width: 100%; height: auto; margin: 20px 0;">`;
-
-  // Central spine line (horizontal) - SOLID
-  const spineLeftX = 150;
-  const spineRightX = width - 150;
-  svg += `<line x1="${spineLeftX}" y1="${centerY}" x2="${spineRightX}" y2="${centerY}" stroke="#2f61f3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />`;
-
-  // Center circle
-  svg += `<circle cx="${centerX}" cy="${centerY}" r="12" fill="#2f61f3" />`;
-
-  // Branch configuration - create 4 directions based on lab count
-  const branchLength = 120;
-  const directions = [
-    { angle: -45, label: 'top-left' },     // WBC - up left
-    { angle: 45, label: 'top-right' },     // Hgb - up right
-    { angle: -135, label: 'bottom-left' }, // Hct - down left
-    { angle: 135, label: 'bottom-right' }  // Platelets - down right
-  ];
-
-  // Generate branches for each lab
-  labs.forEach((lab, idx) => {
-    if (idx >= directions.length) return; // Only 4 labs per diagram
-    
-    const dir = directions[idx];
-    const angleRad = (dir.angle * Math.PI) / 180;
-    
-    // Calculate branch endpoint
-    const branchEndX = centerX + branchLength * Math.cos(angleRad);
-    const branchEndY = centerY + branchLength * Math.sin(angleRad);
-    
-    // Connection point on center
-    const connectionX = centerX + 12 * Math.cos(angleRad);
-    const connectionY = centerY + 12 * Math.sin(angleRad);
-
-    // Branch line - SOLID, no dashes
-    svg += `<line x1="${connectionX}" y1="${connectionY}" x2="${branchEndX}" y2="${branchEndY}" stroke="#45B7D1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />`;
-
-    // Circle at branch end
-    svg += `<circle cx="${branchEndX}" cy="${branchEndY}" r="9" fill="#45B7D1" />`;
-
-    // Lab name text - positioned beyond the circle
-    const labelDistance = 45;
-    const labelX = branchEndX + labelDistance * Math.cos(angleRad);
-    const labelY = branchEndY + labelDistance * Math.sin(angleRad);
-    
-    // Split display text into lines
-    const lines = lab.display.split('\n');
-    svg += `<text x="${labelX}" y="${labelY}" font-size="11" font-weight="700" text-anchor="middle" fill="#1a1a1a">`;
-    lines.forEach((line, i) => {
-      const lineY = labelY + (i * 14) - (lines.length - 1) * 7;
-      svg += `<tspan x="${labelX}" y="${lineY}">${escapeXML(line)}</tspan>`;
-    });
-    svg += `</text>`;
-  });
-
-  // Label for category (top right of the diagram)
-  svg += `<text x="${spineRightX - 20}" y="${centerY - 20}" font-size="14" font-weight="700" fill="#2f61f3" text-anchor="end">${category.shortName}</text>`;
-
-  svg += `</svg>`;
-  return svg;
+function generateFishboneSVG(categoryKey) {
+  const { width, height, strokeWidth, path } = FISHBONE_DIAGRAMS[categoryKey];
+  return `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"
+      width="${width}" height="${height}" aria-hidden="true" focusable="false">
+      <rect width="${width}" height="${height}" fill="white" />
+      <path d="${path}" fill="none" stroke="#111" stroke-width="${strokeWidth}" stroke-linejoin="round" />
+    </svg>`;
 }
 
 // Escape XML special characters

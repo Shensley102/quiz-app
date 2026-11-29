@@ -36,11 +36,8 @@ function displayQuestion() {
   clearFeedback();
   hideResultsBreakdown();
 
-  // Render fishbone image as background with positioned inputs
-  const imagePath = `/static/images/fishbone-${categoryKey.toLowerCase()}.png`;
-  
-  // Build the fishbone container with background image and positioned inputs
-  let fishboneHTML = `<div style="position: relative; width: 100%; padding-bottom: 50%; background-image: url('${imagePath}'); background-size: contain; background-repeat: no-repeat; background-position: center;">
+  let fishboneHTML = `<div class="fishbone-diagram" data-category="${categoryKey}">
+    ${generateFishboneSVG(categoryKey)}
     <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;">`;
   
   // Position inputs based on place number and total count - ON the fishbone branches
