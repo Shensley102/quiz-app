@@ -64,24 +64,18 @@ const diagramLayouts = {
 // State
 let currentQuestionIndex = 0;
 const categoryOrder = getCategoryOrder();
-const totalQuestions = 5;
-let quizAnswers = [];
-let quizCorrect = [];
+const totalQuestions = categoryOrder.length;
+const quizResults = [];
 
 // Initialize quiz
 function initQuiz() {
-  quizAnswers = [];
-  quizCorrect = [];
+  quizResults.length = 0;
   currentQuestionIndex = 0;
   displayQuestion();
 }
 
 // Display current question
 function displayQuestion() {
-  const categoryKey = categoryOrder[currentQuestionIndex];
-  const { width, height } = FISHBONE_DIAGRAMS[categoryKey];
-  const { minWidth, fieldWidth, positions } = diagramLayouts[categoryKey];
-
   // Update progress
   $('currentQuestion').textContent = currentQuestionIndex + 1;
   const progressPercent = ((currentQuestionIndex + 1) / totalQuestions) * 100;
@@ -92,26 +86,7 @@ function displayQuestion() {
   hideResultsBreakdown();
 
   const display = $('fishboneDisplay');
-  const previousAnswers = quizAnswers[currentQuestionIndex] || [];
-  const fields = positions.map(([x, y, offsetX = 0, offsetY = 0], index) => {
-    const left = `calc(${(x / width) * 100}% + ${offsetX}rem)`;
-    const top = `calc(${(y / height) * 100}% + ${offsetY}rem)`;
-    return `
-      <div class="fishbone-place" style="left: ${left}; top: ${top};">
-        <label for="branch-${index}">
-          Place ${index + 1} <span class="fishbone-status" hidden></span>
-        </label>
-        ${generateDropdownHTML(index, categoryKey, previousAnswers[index])}
-        <p class="fishbone-review" id="branch-review-${index}" hidden></p>
-      </div>`;
-  }).join('');
-
-  display.innerHTML = `
-    <div class="fishbone-diagram" data-category="${categoryKey}"
-      style="--diagram-min-width: ${minWidth}; --field-width: ${fieldWidth};">
-      ${generateFishboneSVG(categoryKey)}
-      ${fields}
-    </div>`;
+  renderDiagram(display, categoryOrder[currentQuestionIndex]);
   display.scrollLeft = 0;
 
   display.querySelectorAll('.fishbone-dropdown').forEach(dropdown => {
@@ -121,10 +96,36 @@ function displayQuestion() {
   enableSubmit();
 }
 
+function renderDiagram(display, categoryKey, details) {
+  const { width, height } = FISHBONE_DIAGRAMS[categoryKey];
+  const { minWidth, fieldWidth, positions } = diagramLayouts[categoryKey];
+  const idPrefix = `${display.id}-branch`;
+  const fields = positions.map(([x, y, offsetX = 0, offsetY = 0], index) => {
+    const left = `calc(${(x / width) * 100}% + ${offsetX}rem)`;
+    const top = `calc(${(y / height) * 100}% + ${offsetY}rem)`;
+    const id = `${idPrefix}-${index}`;
+    return `
+      <div class="fishbone-place" style="left: ${left}; top: ${top};">
+        <label for="${id}">
+          Place ${index + 1} <span class="fishbone-status" hidden></span>
+        </label>
+        ${generateDropdownHTML(index, categoryKey, details?.[index]?.userAnswer, idPrefix)}
+        <p class="fishbone-review" id="${id}-review" hidden></p>
+      </div>`;
+  }).join('');
+
+  display.innerHTML = `
+    <div class="fishbone-diagram" data-category="${categoryKey}"
+      style="--diagram-min-width: ${minWidth}; --field-width: ${fieldWidth};">
+      ${generateFishboneSVG(categoryKey)}
+      ${fields}
+    </div>`;
+  if (details) showDiagramReview(display, details);
+}
+
 // Check if all dropdowns are filled
 function isAnswerComplete() {
-  const dropdowns = document.querySelectorAll('.fishbone-dropdown');
-  return Array.from(dropdowns).every(dd => dd.value !== 'Select');
+  return getSelectedAnswers().every(value => value !== 'Select');
 }
 
 // Update submit button state
@@ -135,7 +136,7 @@ function updateSubmitButton() {
 
 // Collect selected values
 function getSelectedAnswers() {
-  const dropdowns = document.querySelectorAll('.fishbone-dropdown');
+  const dropdowns = $('fishboneDisplay').querySelectorAll('.fishbone-dropdown');
   return Array.from(dropdowns).map(dd => dd.value);
 }
 
@@ -151,24 +152,22 @@ function handleSubmit() {
   const selectedValues = getSelectedAnswers();
   const breakdown = getMCQResultsBreakdown(selectedValues, correctLabNames);
   const isCorrect = breakdown.correct === breakdown.total;
+  quizResults[currentQuestionIndex] = breakdown;
 
-  quizAnswers[currentQuestionIndex] = selectedValues;
-  quizCorrect[currentQuestionIndex] = isCorrect;
-
-  showDiagramReview(breakdown.details);
+  const display = $('fishboneDisplay');
+  showDiagramReview(display, breakdown.details);
   showFeedback(isCorrect);
   showResultsBreakdown(breakdown);
 
   disableSubmit();
   showNextButton();
 
-  const display = $('fishboneDisplay');
   display.focus({ preventScroll: true });
   display.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function showDiagramReview(details) {
-  const places = $('fishboneDisplay').querySelectorAll('.fishbone-place');
+function showDiagramReview(display, details) {
+  const places = display.querySelectorAll('.fishbone-place');
   details.forEach(({ correct, correctAnswer }, index) => {
     const place = places[index];
     const dropdown = place.querySelector('.fishbone-dropdown');
@@ -286,7 +285,7 @@ function showFinalResults() {
   finalResults.classList.add('show');
 
   // Calculate score
-  const correctCount = quizCorrect.filter(c => c === true).length;
+  const correctCount = quizResults.filter(({ correct, total }) => correct === total).length;
   const score = `${correctCount}/${totalQuestions}`;
 
   // Display score
@@ -307,26 +306,40 @@ function showFinalResults() {
     $('scoreSubtext').textContent = 'Review the lab values and try again.';
   }
 
-  // Scroll to results
-  setTimeout(() => {
-    finalResults.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, 100);
+  showFinalReview();
+  finalResults.focus({ preventScroll: true });
+  finalResults.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showFinalReview() {
+  $('finalReview').innerHTML = categoryOrder.map((categoryKey, index) => {
+    const { correct, total } = quizResults[index];
+    const name = escapeXML(LAB_DATA[categoryKey].displayName);
+    return `
+      <div class="final-review-heading">
+        <h3 id="review-heading-${categoryKey}">${name}</h3>
+        <p>${correct}/${total} correct</p>
+      </div>
+      <div class="fishbone-container" id="review-diagram-${categoryKey}"
+        role="region" aria-labelledby="review-heading-${categoryKey}" tabindex="0"></div>`;
+  }).join('');
+
+  categoryOrder.forEach((categoryKey, index) => {
+    renderDiagram($(`review-diagram-${categoryKey}`), categoryKey, quizResults[index].details);
+  });
 }
 
 // Restart quiz
 function handleRestart() {
-  currentQuestionIndex = 0;
-  quizAnswers = [];
-  quizCorrect = [];
-  
   const quizContent = $('quizContent');
   const finalResults = $('finalResults');
-  
+
   quizContent.style.display = 'block';
   finalResults.classList.remove('show');
+  $('finalReview').replaceChildren();
 
   hideNextButton();
-  displayQuestion();
+  initQuiz();
   quizContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -343,7 +356,7 @@ $('homeBtn').addEventListener('click', handleHome);
 
 // Keyboard support
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && !e.target.closest?.('select, button')) {
+  if (e.key === 'Enter' && !$('finalResults').classList.contains('show') && !e.target.closest?.('select, button')) {
     if (!$('submitBtn').classList.contains('hidden') && !$('submitBtn').disabled) {
       handleSubmit();
     } else if (!$('nextBtn').classList.contains('hidden')) {

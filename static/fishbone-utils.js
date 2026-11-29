@@ -136,12 +136,12 @@ function escapeXML(str) {
 }
 
 // Generate MCQ dropdown options
-function generateDropdownHTML(branchIndex, categoryKey, selectedValue = 'Select') {
+function generateDropdownHTML(branchIndex, categoryKey, selectedValue = 'Select', idPrefix = 'branch') {
   const category = LAB_DATA[categoryKey];
   if (!category) return '';
 
   const labs = category.labs;
-  let html = `<select id="branch-${branchIndex}" class="fishbone-dropdown" data-branch="${branchIndex}">
+  let html = `<select id="${idPrefix}-${branchIndex}" class="fishbone-dropdown" data-branch="${branchIndex}">
     <option value="Select">Select</option>`;
 
   labs.forEach(lab => {

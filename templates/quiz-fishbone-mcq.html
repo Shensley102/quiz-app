@@ -289,6 +289,21 @@
     .score-display { font-size: 64px; font-weight: 800; color: var(--primary); margin: 20px 0; }
     .score-message { font-size: 24px; font-weight: 700; color: var(--ink); margin-bottom: 12px; }
     .score-subtext { font-size: 16px; color: var(--ink-soft); margin-bottom: 24px; }
+    .final-review { margin-top: 36px; text-align: left; }
+    .final-review h2 { margin: 0 0 16px; font-size: 22px; }
+    .final-review-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 12px;
+    }
+    .final-review-heading h3 { margin: 0; font-size: 16px; }
+    .final-review-heading p, .review-scroll-hint { font-size: 14px; color: var(--ink-soft); }
+    .final-review-heading p { margin: 0; }
+    .final-review .fishbone-container { margin-block: 8px 24px; }
+    .final-review .fishbone-container:last-child { margin-bottom: 0; }
+    .review-scroll-hint { display: none; margin: -8px 0 16px; }
     .error-message {
       background: rgba(244, 67, 54, 0.1);
       border: 2px solid var(--danger);
@@ -301,6 +316,9 @@
     }
     .error-message.show { display: block; }
     .hidden { display: none !important; }
+    @media (max-width: 900px) {
+      .review-scroll-hint { display: block; }
+    }
     @media (max-width: 768px) {
       .card { padding: 20px; }
       h1 { font-size: 28px; }
@@ -362,7 +380,7 @@
           <button class="btn btn-secondary hidden" id="nextBtn">Next Question</button>
         </div>
       </div>
-      <div class="final-results" id="finalResults">
+      <section class="final-results" id="finalResults" aria-labelledby="scoreMessage" tabindex="-1">
         <div class="score-display" id="scoreDisplay">0/5</div>
         <div class="score-message" id="scoreMessage">Quiz Complete!</div>
         <div class="score-subtext" id="scoreSubtext">Great effort! Review your answers and try again.</div>
@@ -370,13 +388,18 @@
           <button class="btn btn-primary" id="restartBtn">Restart Quiz</button>
           <button class="btn btn-secondary" id="homeBtn">Back to Lab Values</button>
         </div>
-      </div>
+        <section class="final-review" aria-labelledby="finalReviewHeading">
+          <h2 id="finalReviewHeading">Quiz Review</h2>
+          <p class="review-scroll-hint">Swipe or scroll sideways to see each full diagram.</p>
+          <div id="finalReview"></div>
+        </section>
+      </section>
     </div>
   </div>
   
   <!-- PWA Utilities -->
   <script src="/static/js/pwa-utils.js"></script>
-  <script src="/static/fishbone-utils.js?v=4"></script>
-  <script src="/static/quiz-fishbone-mcq.js?v=4"></script>
+  <script src="/static/fishbone-utils.js?v=5"></script>
+  <script src="/static/quiz-fishbone-mcq.js?v=5"></script>
 </body>
 </html>
