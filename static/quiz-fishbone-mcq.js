@@ -10,16 +10,16 @@ const $ = (id) => document.getElementById(id);
 // Each position follows LAB_DATA order: [SVG x, SVG y, optional x/y offsets in rem].
 const diagramLayouts = {
   CBC: {
-    minWidth: '27rem', fieldWidth: '7.5rem',
+    minWidth: '29.5rem', fieldWidth: '7.5rem',
     positions: [
       [160, 95, -5.875, 0], // WBC: left fork
-      [202, 95, 0, -3.625], // Hgb: above the spine
+      [202, 95, 0, -4.25],  // Hgb: above the spine
       [202, 95, 0, 3.625],  // Hct: below the spine
       [244, 95, 5.875, 0]   // Platelets: right fork
     ]
   },
   BMP: {
-    minWidth: '46.25rem', fieldWidth: '6.875rem',
+    minWidth: '47rem', fieldWidth: '6.875rem',
     positions: [
       [130, 35],  // Na
       [130, 118], // K
@@ -28,23 +28,23 @@ const diagramLayouts = {
       [312, 35],  // BUN
       [312, 119], // Creatinine
       [401, 79],  // Glucose: inside the fork
-      [443, 126]  // Calcium: below and to the right of the fork
+      [443, 137]  // Calcium: below and to the right of the fork
     ]
   },
   Liver: {
-    minWidth: '26.25rem', fieldWidth: '6.875rem',
+    minWidth: '30rem', fieldWidth: '6.875rem',
     positions: [
       [50, 71],   // AST: left
       [182, 71],  // ALT: right
       [116, 123], // ALP: bottom
-      [116, 20]   // Total bilirubin: top
+      [116, 18]   // Total bilirubin: top
     ]
   },
   Coagulation: {
-    minWidth: '24rem', fieldWidth: '5.5rem',
+    minWidth: '26rem', fieldWidth: '5.5rem',
     positions: [
       [53, 30],   // PT: above the spine
-      [149, 63],  // INR: inside the fork
+      [149, 61],  // INR: inside the fork
       [174, 18],  // aPTT: above and to the right of the fork
       [53, 92]    // PTT: below the spine
     ]
@@ -98,8 +98,11 @@ function displayQuestion() {
     const top = `calc(${(y / height) * 100}% + ${offsetY}rem)`;
     return `
       <div class="fishbone-place" style="left: ${left}; top: ${top};">
-        <label for="branch-${index}">Place ${index + 1}</label>
+        <label for="branch-${index}">
+          Place ${index + 1} <span class="fishbone-status" hidden></span>
+        </label>
         ${generateDropdownHTML(index, categoryKey, previousAnswers[index])}
+        <p class="fishbone-review" id="branch-review-${index}" hidden></p>
       </div>`;
   }).join('');
 
@@ -112,11 +115,7 @@ function displayQuestion() {
   display.scrollLeft = 0;
 
   display.querySelectorAll('.fishbone-dropdown').forEach(dropdown => {
-    dropdown.addEventListener('change', () => {
-      clearFeedback();
-      hideResultsBreakdown();
-      updateSubmitButton();
-    });
+    dropdown.addEventListener('change', updateSubmitButton);
   });
 
   enableSubmit();
@@ -150,29 +149,42 @@ function handleSubmit() {
   const categoryKey = categoryOrder[currentQuestionIndex];
   const correctLabNames = getCorrectLabNames(categoryKey);
   const selectedValues = getSelectedAnswers();
+  const breakdown = getMCQResultsBreakdown(selectedValues, correctLabNames);
+  const isCorrect = breakdown.correct === breakdown.total;
 
-  // Store answer
   quizAnswers[currentQuestionIndex] = selectedValues;
-
-  // Check if correct
-  const isCorrect = validateMCQAnswers(selectedValues, correctLabNames);
   quizCorrect[currentQuestionIndex] = isCorrect;
 
-  // Show feedback
+  showDiagramReview(breakdown.details);
   showFeedback(isCorrect);
+  showResultsBreakdown(breakdown);
 
-  // Show results breakdown
-  const breakdown = getMCQResultsBreakdown(selectedValues, correctLabNames);
-  showResultsBreakdown(breakdown, correctLabNames, selectedValues);
-
-  // Disable submit, enable next
   disableSubmit();
   showNextButton();
 
-  // Scroll to feedback
-  setTimeout(() => {
-    $('feedbackSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, 100);
+  const display = $('fishboneDisplay');
+  display.focus({ preventScroll: true });
+  display.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showDiagramReview(details) {
+  const places = $('fishboneDisplay').querySelectorAll('.fishbone-place');
+  details.forEach(({ correct, correctAnswer }, index) => {
+    const place = places[index];
+    const dropdown = place.querySelector('.fishbone-dropdown');
+    const status = place.querySelector('.fishbone-status');
+    const review = place.querySelector('.fishbone-review');
+    const result = correct ? 'correct' : 'incorrect';
+
+    dropdown.classList.add(result);
+    dropdown.disabled = true;
+    dropdown.setAttribute('aria-describedby', review.id);
+    status.classList.add(result);
+    status.textContent = correct ? 'Correct' : 'Incorrect';
+    status.hidden = false;
+    review.textContent = `Answer · ${correctAnswer}`;
+    review.hidden = false;
+  });
 }
 
 // Show feedback
@@ -187,40 +199,28 @@ function showFeedback(isCorrect) {
   if (isCorrect) {
     feedbackText.innerHTML = '✓ Correct! You got all the lab names right!';
   } else {
-    feedbackText.innerHTML = '✗ Incorrect. Review the correct answers below.';
+    feedbackText.innerHTML = '✗ Incorrect. Review the answers on the diagram.';
   }
 }
 
 // Show results breakdown
-function showResultsBreakdown(breakdown, correctLabNames, selectedValues) {
+function showResultsBreakdown(breakdown) {
   const resultsBreakdown = $('resultsBreakdown');
   const breakdownContent = $('breakdownContent');
 
   resultsBreakdown.classList.add('show');
 
-  // Dynamically generate position labels based on number of labs
-  const positionLabels = correctLabNames.map((_, idx) => `Place ${idx + 1}`);
-  let html = '';
-  
-  correctLabNames.forEach((correct, idx) => {
-    const userSelected = selectedValues[idx];
-    const isMatch = userSelected === correct;
-    const position = positionLabels[idx] || `Place ${idx + 1}`;
-
-    html += `
-      <div class="results-item ${isMatch ? 'correct' : 'incorrect'}">
-        <div><strong>${position}:</strong></div>
-        <div>
-          <div>Your answer: <strong>${escapeXML(userSelected)}</strong></div>
-          <div>Correct answer: <strong>${escapeXML(correct)}</strong></div>
-        </div>
+  const items = breakdown.details.map(({ correct, userAnswer, correctAnswer }, index) => `
+    <div class="results-item ${correct ? 'correct' : 'incorrect'}">
+      <div><strong>Place ${index + 1}:</strong></div>
+      <div>
+        <div>Your answer: <strong>${escapeXML(userAnswer)}</strong></div>
+        <div>Correct answer: <strong>${escapeXML(correctAnswer)}</strong></div>
       </div>
-    `;
-  });
+    </div>`).join('');
 
-  html += `<div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.1); font-weight: 700;">You got ${breakdown.correct}/${breakdown.total} correct (${breakdown.percentage}%)</div>`;
-
-  breakdownContent.innerHTML = html;
+  breakdownContent.innerHTML = `${items}
+    <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.1); font-weight: 700;">You got ${breakdown.correct}/${breakdown.total} correct (${breakdown.percentage}%)</div>`;
 }
 
 // Clear feedback

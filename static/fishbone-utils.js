@@ -167,22 +167,6 @@ function normalizeAnswer(text) {
     .replace(/[^\d.%-]/g, '');
 }
 
-// Check MCQ answers
-function validateMCQAnswers(selectedValues, correctLabNames) {
-  if (!Array.isArray(selectedValues) || !Array.isArray(correctLabNames)) {
-    return false;
-  }
-
-  const selected = selectedValues.filter(v => v !== 'Select' && v !== '').sort();
-  const correct = correctLabNames.slice().sort();
-
-  if (selected.length !== correct.length) {
-    return false;
-  }
-
-  return selected.every((val, idx) => val === correct[idx]);
-}
-
 // Check fill-in-the-blank answers with flexible matching
 function validateFillInTheBlankAnswers(userInputs, correctRanges) {
   if (!Array.isArray(userInputs) || !Array.isArray(correctRanges)) {
@@ -211,15 +195,17 @@ function validateFillInTheBlankAnswers(userInputs, correctRanges) {
 
 // Get MCQ results breakdown
 function getMCQResultsBreakdown(selectedValues, correctLabNames) {
-  const correctCount = selectedValues.filter((val, idx) => {
-    return val === 'Select' ? false : val === correctLabNames[idx];
-  }).length;
-
-  const total = correctLabNames.length;
+  const details = correctLabNames.map((correctAnswer, index) => {
+    const userAnswer = selectedValues[index];
+    return { correctAnswer, userAnswer, correct: userAnswer === correctAnswer };
+  });
+  const correctCount = details.filter(detail => detail.correct).length;
+  const total = details.length;
   return {
     correct: correctCount,
-    total: total,
-    percentage: Math.round((correctCount / total) * 100)
+    total,
+    percentage: Math.round((correctCount / total) * 100),
+    details
   };
 }
 

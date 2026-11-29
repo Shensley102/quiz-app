@@ -34,6 +34,8 @@
       --danger: #f44336;
       --warning: #ff9800;
       --green: #4caf50;
+      --review-correct: #166534;
+      --review-incorrect: #a61c29;
       --ink: #1a1a1a;
       --ink-soft: #666;
       --border: #e0e0e0;
@@ -140,6 +142,7 @@
       background: #f9f9f9;
       border-radius: 10px;
       overflow-x: auto;
+      scroll-margin-top: 12px;
     }
     .fishbone-diagram {
       position: relative;
@@ -159,11 +162,29 @@
       transform: translate(-50%, -50%);
     }
     .fishbone-place label {
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
       margin-bottom: 3px;
       font-size: 0.75rem;
       font-weight: 700;
       line-height: 1rem;
+      white-space: nowrap;
+    }
+    .fishbone-status, .fishbone-review {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      line-height: 1rem;
+    }
+    .fishbone-review {
+      position: absolute;
+      top: calc(100% + 3px);
+      left: 50%;
+      width: max-content;
+      margin: 0;
+      transform: translateX(-50%);
+      color: var(--review-correct);
     }
     .fishbone-dropdown {
       display: block;
@@ -179,11 +200,26 @@
       cursor: pointer;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .fishbone-dropdown:hover { border-color: var(--success); }
+    .fishbone-dropdown:hover:not(:disabled) { border-color: var(--success); }
     .fishbone-dropdown:focus {
       outline: none;
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(47, 97, 243, 0.1);
+    }
+    .fishbone-dropdown:disabled {
+      cursor: default;
+      opacity: 1;
+      -webkit-text-fill-color: currentColor;
+    }
+    .fishbone-dropdown.correct, .fishbone-status.correct { color: var(--review-correct); }
+    .fishbone-dropdown.incorrect, .fishbone-status.incorrect { color: var(--review-incorrect); }
+    .fishbone-dropdown.correct {
+      border-color: var(--review-correct);
+      background: #f0fdf4;
+    }
+    .fishbone-dropdown.incorrect {
+      border-color: var(--review-incorrect);
+      background: #fef2f2;
     }
     .feedback-section {
       display: none;
@@ -312,7 +348,7 @@
         <div class="instructions">
           <strong>Instructions:</strong> Use the dropdown menus to select the correct lab names for each place of the fishbone diagram. Fill all places before submitting. On narrow screens, scroll the diagram sideways to reach every place.
         </div>
-        <div class="fishbone-container" id="fishboneDisplay" role="region" aria-label="Fishbone diagram"></div>
+        <div class="fishbone-container" id="fishboneDisplay" role="region" aria-label="Fishbone diagram" tabindex="-1"></div>
         <div class="error-message" id="errorMessage"></div>
         <div class="feedback-section" id="feedbackSection">
           <div id="feedbackText"></div>
@@ -340,7 +376,7 @@
   
   <!-- PWA Utilities -->
   <script src="/static/js/pwa-utils.js"></script>
-  <script src="/static/fishbone-utils.js?v=3"></script>
-  <script src="/static/quiz-fishbone-mcq.js?v=3"></script>
+  <script src="/static/fishbone-utils.js?v=4"></script>
+  <script src="/static/quiz-fishbone-mcq.js?v=4"></script>
 </body>
 </html>
