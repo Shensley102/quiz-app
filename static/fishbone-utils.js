@@ -150,27 +150,64 @@ const FISHBONE_DIAGRAMS = {
   }
 };
 
-function generateFishboneSVG(categoryKey) {
-  const { width, height, strokeWidth, path } = FISHBONE_DIAGRAMS[categoryKey];
+// On phones, turn the panels upright and space the controls along the vertical axis.
+const PORTRAIT_FISHBONE_DIAGRAMS = {
+  CBC: {
+    height: 416,
+    path: 'M50 112 L140 154 L230 112 M140 154 V263 M50 301 L140 263 L230 301',
+    positions: [[210, 55], [210, 198], [70, 198], [140, 348], [70, 55]]
+  },
+  BMP: {
+    height: 640,
+    path: 'M140 8 V380 M12 125 H268 M12 251 H268 M60 407 L140 380 L220 407',
+    positions: [
+      [210, 55], [70, 55], [210, 181], [70, 181], [210, 307], [70, 307],
+      [210, 443], [210, 569], [70, 569], [70, 443]
+    ]
+  },
+  Liver: {
+    height: 616,
+    path: 'M12 125 H268 M140 125 V374 M12 374 H268',
+    positions: [[140, 55], [140, 420], [70, 181], [210, 181], [210, 307], [210, 546], [70, 546]]
+  },
+  Coagulation: {
+    height: 428,
+    path: 'M140 12 V143 M70 193 L140 143 L210 193',
+    positions: [[210, 55], [140, 250], [210, 363], [70, 55], [70, 363]]
+  },
+  ABG: {
+    height: 552,
+    path: 'M74 122 L206 112 M74 232 L206 222 M74 342 L206 332 M74 452 L206 442',
+    positions: [[140, 55], [140, 165], [140, 275], [140, 385], [140, 495]]
+  }
+};
+
+function generateFishboneSVG({ width, height, strokeWidth, path }, className, aspectRatio = 'xMidYMid meet') {
   return `
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"
-      width="${width}" height="${height}" aria-hidden="true" focusable="false">
+    <svg class="${className}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"
+      width="${width}" height="${height}" preserveAspectRatio="${aspectRatio}" aria-hidden="true" focusable="false">
       <rect width="${width}" height="${height}" fill="white" />
       <path d="${path}" fill="none" stroke="#111" stroke-width="${strokeWidth}" stroke-linejoin="round" />
     </svg>`;
 }
 
 function renderFishboneDiagram(categoryKey, renderField) {
-  const { width, height, minWidth, fieldWidth, positions } = FISHBONE_DIAGRAMS[categoryKey];
-  const fields = positions.map(([x, y], index) => `
-    <div class="fishbone-place" style="left: ${(x / width) * 100}%; top: ${(y / height) * 100}%;">
-      ${renderField(index)}
-    </div>`).join('');
+  const desktop = FISHBONE_DIAGRAMS[categoryKey];
+  const portrait = { width: 280, strokeWidth: 3, ...PORTRAIT_FISHBONE_DIAGRAMS[categoryKey] };
+  const fields = desktop.positions.map(([x, y], index) => {
+    const [portraitX, portraitY] = portrait.positions[index];
+    return `
+      <div class="fishbone-place" style="--desktop-x: ${(x / desktop.width) * 100}%; --desktop-y: ${(y / desktop.height) * 100}%;
+        --portrait-x: ${(portraitX / portrait.width) * 100}%; --portrait-y: ${(portraitY / portrait.height) * 100}%;">
+        ${renderField(index)}
+      </div>`;
+  }).join('');
 
   return `
     <div class="fishbone-diagram" data-category="${categoryKey}"
-      style="--diagram-min-width: ${minWidth}; --field-width: ${fieldWidth};">
-      ${generateFishboneSVG(categoryKey)}
+      style="--diagram-min-width: ${desktop.minWidth}; --field-width: ${desktop.fieldWidth}; --portrait-height: ${portrait.height / 16}rem;">
+      ${generateFishboneSVG(desktop, 'fishbone-desktop-art')}
+      ${generateFishboneSVG(portrait, 'fishbone-portrait-art', 'none')}
       ${fields}
     </div>`;
 }

@@ -4,21 +4,23 @@ import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 
 const source = readFileSync(new URL('../static/fishbone-utils.js', import.meta.url), 'utf8');
-const { LAB_DATA, FISHBONE_DIAGRAMS, getCategoryOrder, getFillInResultsBreakdown } = runInNewContext(
-  `${source}\n({ LAB_DATA, FISHBONE_DIAGRAMS, getCategoryOrder, getFillInResultsBreakdown })`
+const { LAB_DATA, FISHBONE_DIAGRAMS, PORTRAIT_FISHBONE_DIAGRAMS, getCategoryOrder, getFillInResultsBreakdown } = runInNewContext(
+  `${source}\n({ LAB_DATA, FISHBONE_DIAGRAMS, PORTRAIT_FISHBONE_DIAGRAMS, getCategoryOrder, getFillInResultsBreakdown })`
 );
 
 function isCorrect(input, expected) {
   return getFillInResultsBreakdown([input], [expected]).details[0].correct;
 }
 
-test('each of the 32 labs has a distinct place in its diagram', () => {
+test('each of the 32 labs has a distinct place in desktop and portrait diagrams', () => {
   let total = 0;
   for (const category of getCategoryOrder()) {
     const { labs } = LAB_DATA[category];
-    const { positions } = FISHBONE_DIAGRAMS[category];
-    assert.equal(positions.length, labs.length, category);
-    assert.equal(new Set(positions.map(position => position.join(','))).size, labs.length, category);
+    for (const diagrams of [FISHBONE_DIAGRAMS, PORTRAIT_FISHBONE_DIAGRAMS]) {
+      const { positions } = diagrams[category];
+      assert.equal(positions.length, labs.length, category);
+      assert.equal(new Set(positions.map(position => position.join(','))).size, labs.length, category);
+    }
     total += labs.length;
   }
   assert.equal(total, 32);

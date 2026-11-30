@@ -1,0 +1,27 @@
+.fishbone-diagram > .fishbone-portrait-art { display: none; }
+
+@media (max-width: 768px) {
+  .container { padding-inline: 12px; }
+  .card { padding-inline: 16px; }
+  .final-results { padding-inline: 0; }
+  .fishbone-container { margin-inline: -8px; padding: 6px; overflow-x: visible; }
+  .fishbone-diagram {
+    min-width: 0;
+    max-width: 30rem;
+    height: var(--portrait-height);
+  }
+  .fishbone-diagram > .fishbone-desktop-art { display: none; }
+  .fishbone-diagram > .fishbone-portrait-art { display: block; height: 100%; }
+  .fishbone-portrait-art path { vector-effect: non-scaling-stroke; }
+  .fishbone-place {
+    left: var(--portrait-x);
+    top: var(--portrait-y);
+    width: 46%;
+  }
+  .fishbone-dropdown { padding-inline: 4px; }
+  .fishbone-review, .fishbone-hint {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+}

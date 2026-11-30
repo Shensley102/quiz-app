@@ -168,6 +168,8 @@
     }
     .fishbone-place {
       position: absolute;
+      left: var(--desktop-x);
+      top: var(--desktop-y);
       width: var(--field-width);
       transform: translate(-50%, -50%);
     }
@@ -296,7 +298,6 @@
     @media (max-width: 768px) {
       .card { padding: 20px; }
       h1 { font-size: 28px; }
-      .fishbone-container { margin-inline: -12px; padding: 8px; }
       .progress-info { flex-direction: column; align-items: flex-start; }
       .actions { flex-direction: column; }
       .btn { width: 100%; min-width: unset; }
@@ -312,6 +313,7 @@
         padding-right: env(safe-area-inset-right);
       }
     }
+    {% include 'fishbone-portrait.css' %}
   </style>
 </head>
 <body>
@@ -338,7 +340,7 @@
     <div class="card">
       <div class="content-section" id="quizContent">
         <div class="instructions">
-          Enter the normal range or cutoff for each lab. Use a hyphen for ranges (<code>10-20</code>) and an inequality sign for cutoffs (<code>&lt;=100</code>). Units are optional when typing. Fill every field before submitting. On narrow screens, swipe sideways to see the full diagram.
+          Enter the normal range or cutoff for each lab. Use a hyphen for ranges (<code>10-20</code>) and an inequality sign for cutoffs (<code>&lt;=100</code>). Units are optional when typing. Fill every field before submitting.
           <p class="reference-note" id="cbcReferenceNote" hidden>Hgb, Hct, and RBC use adult male reference ranges in this drill.</p>
         </div>
         <div class="fishbone-container" id="fishboneDisplay" role="region" aria-label="Fishbone diagram" tabindex="0"></div>
@@ -369,7 +371,7 @@
   
   <!-- PWA Utilities -->
   <script src="/static/js/pwa-utils.js"></script>
-  <script src="/static/fishbone-utils.js?v=8"></script>
+  <script src="/static/fishbone-utils.js?v=10"></script>
   <script src="/static/quiz-fishbone-fill.js?v=8"></script>
 </body>
 </html>
