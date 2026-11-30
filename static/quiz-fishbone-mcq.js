@@ -47,7 +47,8 @@ function renderDiagram(display, categoryKey, details) {
     const id = `${idPrefix}-${index}`;
     return `
       <label for="${id}">
-        Place ${index + 1} <span class="fishbone-status" hidden></span>
+        <span class="visually-hidden">Place ${index + 1}</span>
+        <span class="fishbone-status" hidden></span>
       </label>
       ${generateDropdownHTML(index, categoryKey, details?.[index]?.userAnswer, idPrefix)}
       <p class="fishbone-review" id="${id}-review" hidden></p>`;

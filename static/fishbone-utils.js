@@ -10,11 +10,11 @@ const LAB_DATA = {
     shortName: 'CBC',
     labs: [
       { name: 'WBC', range: '5,000-10,000', unit: '/mm³' },
-      { name: 'Hgb (Male)', range: '14-17', unit: 'g/dL' },
-      { name: 'Hct (Male)', range: '42-52', unit: '%' },
+      { name: 'Hgb', range: '14-17', unit: 'g/dL' },
+      { name: 'Hct', range: '42-52', unit: '%' },
       { name: 'Platelets', range: '150,000-400,000', unit: '/mm³' },
       // Mayo Clinic Laboratories, adult male CBC: https://www.mayocliniclabs.com/test-catalog/overview/9109
-      { name: 'RBC (Male)', range: '4.35-5.65', unit: 'million/µL' }
+      { name: 'RBC', range: '4.35-5.65', unit: 'million/µL' }
     ]
   },
   BMP: {

@@ -31,6 +31,7 @@ function displayQuestion() {
   $('currentQuestion').textContent = currentQuestionIndex + 1;
   const progressPercent = ((currentQuestionIndex + 1) / totalQuestions) * 100;
   $('progressFill').style.width = `${progressPercent}%`;
+  $('cbcReferenceNote').hidden = categoryKey !== 'CBC';
 
   // Clear previous state
   clearFeedback();

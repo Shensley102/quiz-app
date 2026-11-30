@@ -164,12 +164,16 @@
     .fishbone-place label {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 2px;
+      justify-content: flex-end;
+      min-height: 1rem;
       margin-bottom: 3px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      line-height: 1rem;
+    }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
       white-space: nowrap;
     }
     .fishbone-status, .fishbone-review {
@@ -369,7 +373,7 @@
   
   <!-- PWA Utilities -->
   <script src="/static/js/pwa-utils.js"></script>
-  <script src="/static/fishbone-utils.js?v=7"></script>
-  <script src="/static/quiz-fishbone-mcq.js?v=7"></script>
+  <script src="/static/fishbone-utils.js?v=8"></script>
+  <script src="/static/quiz-fishbone-mcq.js?v=8"></script>
 </body>
 </html>
