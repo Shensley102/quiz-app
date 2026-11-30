@@ -9,55 +9,69 @@ const LAB_DATA = {
     displayName: 'Complete Blood Count (CBC)',
     shortName: 'CBC',
     labs: [
-      { name: 'WBC', units: '5,000-10,000/mm³', display: 'WBC\n5,000-10,000/mm³' },
-      { name: 'Hgb (Male)', units: '14-17 g/dL', display: 'Hgb (Male)\n14-17 g/dL' },
-      { name: 'Hct (Male)', units: '42-52%', display: 'Hct (Male)\n42-52%' },
-      { name: 'Platelets', units: '150,000-400,000/mm³', display: 'Platelets\n150,000-400,000/mm³' }
+      { name: 'WBC', range: '5,000-10,000', unit: '/mm³' },
+      { name: 'Hgb (Male)', range: '14-17', unit: 'g/dL' },
+      { name: 'Hct (Male)', range: '42-52', unit: '%' },
+      { name: 'Platelets', range: '150,000-400,000', unit: '/mm³' },
+      // Mayo Clinic Laboratories, adult male CBC: https://www.mayocliniclabs.com/test-catalog/overview/9109
+      { name: 'RBC (Male)', range: '4.35-5.65', unit: 'million/µL' }
     ]
   },
   BMP: {
-    displayName: 'Basic Metabolic Panel (BMP)',
+    displayName: 'Chemistry (BMP + Electrolytes)',
     shortName: 'BMP',
     labs: [
-      { name: 'Na⁺', units: '135-145 mEq/L', display: 'Na⁺\n135-145 mEq/L' },
-      { name: 'K⁺', units: '3.5-5.0 mEq/L', display: 'K⁺\n3.5-5.0 mEq/L' },
-      { name: 'Cl⁻', units: '95-105 mEq/L', display: 'Cl⁻\n95-105 mEq/L' },
-      { name: 'CO₂', units: '23-30 mEq/L', display: 'CO₂\n23-30 mEq/L' },
-      { name: 'BUN', units: '7-20 mg/dL', display: 'BUN\n7-20 mg/dL' },
-      { name: 'Creatinine', units: '0.7-1.4 mg/dL', display: 'Creatinine\n0.7-1.4 mg/dL' },
-      { name: 'Glucose', units: '70-100 mg/dL', display: 'Glucose\n70-100 mg/dL' },
-      { name: 'Ca²⁺', units: '8.5-10.5 mg/dL', display: 'Ca²⁺\n8.5-10.5 mg/dL' }
+      { name: 'Na⁺', range: '135-145', unit: 'mEq/L' },
+      { name: 'K⁺', range: '3.5-5.0', unit: 'mEq/L' },
+      { name: 'Cl⁻', range: '95-105', unit: 'mEq/L' },
+      { name: 'CO₂', range: '23-30', unit: 'mEq/L' },
+      { name: 'BUN', range: '7-20', unit: 'mg/dL' },
+      { name: 'Creatinine', range: '0.7-1.4', unit: 'mg/dL' },
+      { name: 'Glucose', range: '70-100', unit: 'mg/dL' },
+      { name: 'Total Ca²⁺', range: '8.5-10.5', unit: 'mg/dL' },
+      // Mayo Clinic Laboratories, adult serum ionized calcium: https://www.mayocliniclabs.com/test-catalog/overview/8378
+      { name: 'Ionized Ca²⁺', range: '4.57-5.43', unit: 'mg/dL' },
+      // OpenStax Clinical Nursing Skills: https://openstax.org/books/clinical-nursing-skills/pages/24-3-nursing-assessment
+      { name: 'Magnesium', range: '1.3-2.1', unit: 'mEq/L' }
     ]
   },
   Liver: {
     displayName: 'Liver Panel',
     shortName: 'Liver',
     labs: [
-      { name: 'AST', units: '10-40 U/L', display: 'AST\n10-40 U/L' },
-      { name: 'ALT', units: '10-55 U/L', display: 'ALT\n10-55 U/L' },
-      { name: 'ALP', units: '30-120 U/L', display: 'ALP\n30-120 U/L' },
-      { name: 'T-Bilirubin', units: '0.3-1.0 mg/dL', display: 'T-Bilirubin\n0.3-1.0 mg/dL' }
+      { name: 'AST', range: '10-40', unit: 'U/L' },
+      { name: 'ALT', range: '10-55', unit: 'U/L' },
+      { name: 'ALP', range: '30-120', unit: 'U/L' },
+      { name: 'T-Bilirubin', range: '0.3-1.0', unit: 'mg/dL' },
+      // Mayo Clinic Laboratories: https://www.mayocliniclabs.com/test-catalog/overview/81787
+      { name: 'D-Bilirubin', range: '0.0-0.3', unit: 'mg/dL' },
+      // Mayo Clinic Laboratories and the comprehensive quiz: https://www.mayocliniclabs.com/test-catalog/overview/8436
+      { name: 'Albumin', range: '3.5-5.0', unit: 'g/dL' },
+      // MedlinePlus, adult teaching range: https://medlineplus.gov/ency/article/003458.htm
+      { name: 'GGT', range: '5-40', unit: 'U/L' }
     ]
   },
   Coagulation: {
     displayName: 'Coagulation Panel',
     shortName: 'Coagulation',
     labs: [
-      { name: 'PT', units: '11-13 seconds', display: 'PT\n11-13 seconds' },
-      { name: 'INR', units: '0.8-1.2', display: 'INR\n0.8-1.2' },
-      { name: 'aPTT', units: '30-40 seconds', display: 'aPTT\n30-40 seconds' },
-      { name: 'PTT', units: '60-70 seconds', display: 'PTT\n60-70 seconds' }
+      { name: 'PT', range: '11-13', unit: 'seconds' },
+      { name: 'INR', range: '0.8-1.2', unit: '' },
+      { name: 'aPTT', range: '30-40', unit: 'seconds' },
+      { name: 'PTT', range: '60-70', unit: 'seconds' },
+      // Mayo Clinic Laboratories, assay in FEU: https://www.mayocliniclabs.com/test-catalog/overview/40936
+      { name: 'D-dimer', range: '≤500', unit: 'ng/mL FEU' }
     ]
   },
   ABG: {
     displayName: 'Arterial Blood Gas (ABG)',
     shortName: 'ABG',
     labs: [
-      { name: 'pH', units: '7.35-7.45', display: 'pH\n7.35-7.45' },
-      { name: 'PaCO₂', units: '35-45 mmHg', display: 'PaCO₂\n35-45 mmHg' },
-      { name: 'HCO₃⁻', units: '22-26 mEq/L', display: 'HCO₃⁻\n22-26 mEq/L' },
-      { name: 'PaO₂', units: '80-100 mmHg', display: 'PaO₂\n80-100 mmHg' },
-      { name: 'O₂ Sat', units: '≥95%', display: 'O₂ Sat\n≥95%' }
+      { name: 'pH', range: '7.35-7.45', unit: '' },
+      { name: 'PaCO₂', range: '35-45', unit: 'mmHg' },
+      { name: 'HCO₃⁻', range: '22-26', unit: 'mEq/L' },
+      { name: 'PaO₂', range: '80-100', unit: 'mmHg' },
+      { name: 'O₂ Sat', range: '≥95', unit: '%' }
     ]
   }
 };
@@ -78,40 +92,61 @@ function getCorrectLabNames(categoryKey) {
 function getCorrectLabRanges(categoryKey) {
   const category = LAB_DATA[categoryKey];
   if (!category) return [];
-  return category.labs.map(lab => lab.units);
+  return category.labs.map(({ range, unit }) => {
+    const separator = unit && !/^[%/]/.test(unit) ? ' ' : '';
+    return range + separator + unit;
+  });
 }
 
-// The viewBox coordinates also define the placement grid for the quiz controls.
+// Positions follow LAB_DATA order and use the SVG coordinate system.
 const FISHBONE_DIAGRAMS = {
   CBC: {
-    width: 423,
-    height: 232,
-    strokeWidth: 4.2,
-    path: 'M106.5 31.2 L161.2 95.2 H243.9 L298.3 31.2 M106 160.4 L161.2 95.2 M243.9 95.2 L298 160.1'
+    width: 640,
+    height: 296,
+    minWidth: '40rem',
+    fieldWidth: '8rem',
+    strokeWidth: 5,
+    path: 'M135 22 L215 136 H425 L505 22 M135 250 L215 136 M425 136 L505 250',
+    positions: [[84, 94], [320, 70], [320, 198], [548, 136], [84, 184]]
   },
   BMP: {
-    width: 514,
-    height: 172,
-    strokeWidth: 3.75,
-    path: 'M96 79.4 H340 M173.6 32 V127 M270.7 32 V127 M388 20.6 L340 79.4 L386 133'
+    width: 784,
+    height: 380,
+    minWidth: '49rem',
+    fieldWidth: '8.5rem',
+    strokeWidth: 5,
+    path: 'M8 180 H438 M151 38 V325 M301 38 V325 M533 38 L438 180 L535 325',
+    positions: [
+      [75, 98], [75, 238], [225, 98], [225, 238], [375, 98], [375, 238],
+      [574, 137], [715, 137], [715, 236], [574, 236]
+    ]
   },
   Liver: {
-    width: 261,
-    height: 162,
-    strokeWidth: 4,
-    path: 'M68 30.8 L163.6 110.6 M69.8 111.2 L164.2 31.5'
+    width: 760,
+    height: 326,
+    minWidth: '47.5rem',
+    fieldWidth: '7.5rem',
+    strokeWidth: 5,
+    path: 'M158 14 V312 M462 14 V312 M158 198 H462',
+    positions: [[80, 147], [544, 147], [317, 241], [317, 138], [317, 45], [690, 82], [690, 223]]
   },
   Coagulation: {
-    width: 200,
-    height: 132,
-    strokeWidth: 3.6,
-    path: 'M27.3 60.1 H97 M148.8 11.5 L97 60.1 L158.3 106.2'
+    width: 640,
+    height: 300,
+    minWidth: '40rem',
+    fieldWidth: '8rem',
+    strokeWidth: 5,
+    path: 'M45 143 H280 M413 29 L280 143 L416 265',
+    positions: [[150, 71], [440, 144], [532, 56], [150, 216], [532, 230]]
   },
   ABG: {
     width: 465,
     height: 123,
+    minWidth: '43.25rem',
+    fieldWidth: '5.5rem',
     strokeWidth: 3.5,
-    path: 'M63 98 L95 32 M151.3 97.7 L183.1 32.1 M239.5 97.7 L271.3 32.2 M327.1 99.5 L359 33.5'
+    path: 'M63 98 L95 32 M151.3 97.7 L183.1 32.1 M239.5 97.7 L271.3 32.2 M327.1 99.5 L359 33.5',
+    positions: [[35, 65], [122, 65], [210, 65], [298, 65], [394, 65]]
   }
 };
 
@@ -123,6 +158,21 @@ function generateFishboneSVG(categoryKey) {
       <rect width="${width}" height="${height}" fill="white" />
       <path d="${path}" fill="none" stroke="#111" stroke-width="${strokeWidth}" stroke-linejoin="round" />
     </svg>`;
+}
+
+function renderFishboneDiagram(categoryKey, renderField) {
+  const { width, height, minWidth, fieldWidth, positions } = FISHBONE_DIAGRAMS[categoryKey];
+  const fields = positions.map(([x, y], index) => `
+    <div class="fishbone-place" style="left: ${(x / width) * 100}%; top: ${(y / height) * 100}%;">
+      ${renderField(index)}
+    </div>`).join('');
+
+  return `
+    <div class="fishbone-diagram" data-category="${categoryKey}"
+      style="--diagram-min-width: ${minWidth}; --field-width: ${fieldWidth};">
+      ${generateFishboneSVG(categoryKey)}
+      ${fields}
+    </div>`;
 }
 
 // Escape XML special characters
@@ -158,39 +208,37 @@ function generateInputHTML(branchIndex, labName) {
   return `<input type="text" id="branch-${branchIndex}" class="fishbone-input" data-branch="${branchIndex}" data-lab="${escapeXML(labName)}" placeholder="Type range/value" autocomplete="off" />`;
 }
 
-// Normalize answer for validation
-function normalizeAnswer(text) {
-  return String(text || '')
+function parseFillAnswer(text) {
+  const normalized = String(text || '')
     .trim()
+    .normalize('NFKC')
     .toLowerCase()
-    .replace(/\s+/g, '')
-    .replace(/[^\d.%-]/g, '');
+    .replace(/[–—−]/g, '-')
+    .replace(/≤/g, '<=')
+    .replace(/≥/g, '>=')
+    .replace(/\s+to\s+/g, '-')
+    .replace(/(\d),(?=\d{3}(?:\D|$))/g, '$1');
+
+  const match = normalized.match(/^([<>]=?)?\s*(\d+(?:\.\d+)?|\.\d+)(?:\s*-\s*(\d+(?:\.\d+)?|\.\d+))?\s*(.*)$/);
+  if (!match) return null;
+
+  const [, operator, low, high, unit] = match;
+  return {
+    operator,
+    low: Number(low),
+    high: high === undefined ? undefined : Number(high),
+    unit: unit.replace(/\s+/g, '')
+  };
 }
 
-// Check fill-in-the-blank answers with flexible matching
-function validateFillInTheBlankAnswers(userInputs, correctRanges) {
-  if (!Array.isArray(userInputs) || !Array.isArray(correctRanges)) {
-    return false;
-  }
-
-  if (userInputs.length !== correctRanges.length) {
-    return false;
-  }
-
-  return userInputs.every((userInput, idx) => {
-    const normalized = normalizeAnswer(userInput);
-    const expected = normalizeAnswer(correctRanges[idx]);
-    
-    // Exact match
-    if (normalized === expected) return true;
-    
-    // Partial match for ranges (e.g., "135145" matches "135-145")
-    if (normalized.includes(expected.split('-')[0]) || expected.includes(normalized.split('-')[0])) {
-      return true;
-    }
-
-    return false;
-  });
+function matchesFillAnswer(input, expected) {
+  const answer = parseFillAnswer(input);
+  const key = parseFillAnswer(expected);
+  return Boolean(answer && key
+    && answer.operator === key.operator
+    && answer.low === key.low
+    && answer.high === key.high
+    && (!answer.unit || answer.unit === key.unit));
 }
 
 // Get MCQ results breakdown
@@ -214,9 +262,7 @@ function getFillInResultsBreakdown(userInputs, correctRanges) {
   const results = [];
   
   userInputs.forEach((input, idx) => {
-    const normalized = normalizeAnswer(input);
-    const expected = normalizeAnswer(correctRanges[idx]);
-    const isCorrect = normalized === expected || normalized.includes(expected.split('-')[0]) || expected.includes(normalized.split('-')[0]);
+    const isCorrect = matchesFillAnswer(input, correctRanges[idx]);
     
     results.push({
       index: idx,

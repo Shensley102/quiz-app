@@ -7,60 +7,6 @@
 
 const $ = (id) => document.getElementById(id);
 
-// Each position follows LAB_DATA order: [SVG x, SVG y, optional x/y offsets in rem].
-const diagramLayouts = {
-  CBC: {
-    minWidth: '29.5rem', fieldWidth: '7.5rem',
-    positions: [
-      [160, 95, -5.875, 0], // WBC: left fork
-      [202, 95, 0, -4.25],  // Hgb: above the spine
-      [202, 95, 0, 3.625],  // Hct: below the spine
-      [244, 95, 5.875, 0]   // Platelets: right fork
-    ]
-  },
-  BMP: {
-    minWidth: '47rem', fieldWidth: '6.875rem',
-    positions: [
-      [130, 35],  // Na
-      [130, 118], // K
-      [221, 35],  // Cl
-      [221, 118], // CO₂
-      [312, 35],  // BUN
-      [312, 119], // Creatinine
-      [401, 79],  // Glucose: inside the fork
-      [443, 137]  // Calcium: below and to the right of the fork
-    ]
-  },
-  Liver: {
-    minWidth: '30rem', fieldWidth: '6.875rem',
-    positions: [
-      [50, 71],   // AST: left
-      [182, 71],  // ALT: right
-      [116, 123], // ALP: bottom
-      [116, 18]   // Total bilirubin: top
-    ]
-  },
-  Coagulation: {
-    minWidth: '26rem', fieldWidth: '5.5rem',
-    positions: [
-      [53, 30],   // PT: above the spine
-      [149, 61],  // INR: inside the fork
-      [174, 18],  // aPTT: above and to the right of the fork
-      [53, 92]    // PTT: below the spine
-    ]
-  },
-  ABG: {
-    minWidth: '43.25rem', fieldWidth: '5.5rem',
-    positions: [
-      [35, 65],   // pH
-      [122, 65],  // PaCO₂
-      [210, 65],  // HCO₃⁻
-      [298, 65],  // PaO₂
-      [394, 65]   // O₂ saturation
-    ]
-  }
-};
-
 // State
 let currentQuestionIndex = 0;
 const categoryOrder = getCategoryOrder();
@@ -96,29 +42,16 @@ function displayQuestion() {
 }
 
 function renderDiagram(display, categoryKey, details) {
-  const { width, height } = FISHBONE_DIAGRAMS[categoryKey];
-  const { minWidth, fieldWidth, positions } = diagramLayouts[categoryKey];
   const idPrefix = `${display.id}-branch`;
-  const fields = positions.map(([x, y, offsetX = 0, offsetY = 0], index) => {
-    const left = `calc(${(x / width) * 100}% + ${offsetX}rem)`;
-    const top = `calc(${(y / height) * 100}% + ${offsetY}rem)`;
+  display.innerHTML = renderFishboneDiagram(categoryKey, index => {
     const id = `${idPrefix}-${index}`;
     return `
-      <div class="fishbone-place" style="left: ${left}; top: ${top};">
-        <label for="${id}">
-          Place ${index + 1} <span class="fishbone-status" hidden></span>
-        </label>
-        ${generateDropdownHTML(index, categoryKey, details?.[index]?.userAnswer, idPrefix)}
-        <p class="fishbone-review" id="${id}-review" hidden></p>
-      </div>`;
-  }).join('');
-
-  display.innerHTML = `
-    <div class="fishbone-diagram" data-category="${categoryKey}"
-      style="--diagram-min-width: ${minWidth}; --field-width: ${fieldWidth};">
-      ${generateFishboneSVG(categoryKey)}
-      ${fields}
-    </div>`;
+      <label for="${id}">
+        Place ${index + 1} <span class="fishbone-status" hidden></span>
+      </label>
+      ${generateDropdownHTML(index, categoryKey, details?.[index]?.userAnswer, idPrefix)}
+      <p class="fishbone-review" id="${id}-review" hidden></p>`;
+  });
   if (details) showDiagramReview(display, details);
 }
 

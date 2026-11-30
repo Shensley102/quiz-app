@@ -36,95 +36,19 @@ function displayQuestion() {
   clearFeedback();
   hideResultsBreakdown();
 
-  let fishboneHTML = `<div class="fishbone-diagram" data-category="${categoryKey}">
-    ${generateFishboneSVG(categoryKey)}
-    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;">`;
-  
-  // Position inputs based on place number and total count - ON the fishbone branches
-  const totalPlaces = category.labs.length;
-  const labs = category.labs;
-  
-  labs.forEach((lab, idx) => {
-    let topPercent, leftPercent;
-    
-    // Calculate positions based on total places - ON the fishbone branches
-    if (totalPlaces <= 4) {
-      // Standard 4-place positioning - ON branches
-      const positions = [
-        { top: 25, left: 25 },   // Place 1 - top left branch
-        { top: 25, left: 75 },   // Place 2 - top right branch
-        { top: 75, left: 75 },   // Place 3 - bottom right branch
-        { top: 50, left: 50 }    // Place 4 - center
-      ];
-      const pos = positions[idx] || { top: 50, left: 50 };
-      topPercent = pos.top;
-      leftPercent = pos.left;
-    } else if (totalPlaces === 5) {
-      // 5-place positioning - ON branches
-      const positions = [
-        { top: 20, left: 20 },   // Place 1 - top left
-        { top: 20, left: 80 },   // Place 2 - top right
-        { top: 80, left: 80 },   // Place 3 - bottom right
-        { top: 80, left: 50 },   // Place 4 - bottom center
-        { top: 50, left: 50 }    // Place 5 - center
-      ];
-      const pos = positions[idx] || { top: 50, left: 50 };
-      topPercent = pos.top;
-      leftPercent = pos.left;
-    } else if (totalPlaces === 6) {
-      // 6-place positioning - ON branches
-      const positions = [
-        { top: 15, left: 20 },   // Place 1 - top left
-        { top: 15, left: 80 },   // Place 2 - top right
-        { top: 85, left: 80 },   // Place 3 - bottom right
-        { top: 50, left: 85 },   // Place 4 - right center
-        { top: 30, left: 50 },   // Place 5 - top center
-        { top: 70, left: 50 }    // Place 6 - bottom center
-      ];
-      const pos = positions[idx] || { top: 50, left: 50 };
-      topPercent = pos.top;
-      leftPercent = pos.left;
-    } else if (totalPlaces === 7) {
-      // 7-place positioning (Electrolytes) - ON branches
-      const positions = [
-        { top: 20, left: 20 },   // Place 1 - top left
-        { top: 40, left: 35 },   // Place 2 - middle left
-        { top: 20, left: 80 },   // Place 3 - top right
-        { top: 50, left: 85 },   // Place 4 - right center
-        { top: 40, left: 65 },   // Place 5 - middle right
-        { top: 60, left: 50 },   // Place 6 - bottom center
-        { top: 80, left: 35 }    // Place 7 - bottom left
-      ];
-      const pos = positions[idx] || { top: 50, left: 50 };
-      topPercent = pos.top;
-      leftPercent = pos.left;
-    } else {
-      // 8-place positioning - ON branches
-      const positions = [
-        { top: 15, left: 20 },   // Place 1 - top left
-        { top: 35, left: 20 },   // Place 2 - middle left
-        { top: 80, left: 20 },   // Place 3 - bottom left
-        { top: 50, left: 85 },   // Place 4 - right center
-        { top: 15, left: 80 },   // Place 5 - top right
-        { top: 35, left: 80 },   // Place 6 - middle right
-        { top: 75, left: 80 },   // Place 7 - bottom right
-        { top: 90, left: 50 }    // Place 8 - bottom center
-      ];
-      const pos = positions[idx] || { top: 50, left: 50 };
-      topPercent = pos.top;
-      leftPercent = pos.left;
-    }
-    
-    fishboneHTML += `<div style="position: absolute; top: ${topPercent}%; left: ${leftPercent}%; transform: translate(-50%, -50%); pointer-events: all; width: 140px;">
-      <label style="font-weight: 700; font-size: 11px; color: #1a1a1a; display: block; margin-bottom: 3px;">Place ${idx + 1}</label>
-      <label style="font-weight: 600; font-size: 10px; color: #666; display: block; margin-bottom: 4px;">${lab.name}</label>
-      <input type="text" id="branch-${idx}" class="fishbone-input" data-branch="${idx}" data-lab="${lab.name}" placeholder="Enter range" autocomplete="off" style="width: 100%; padding: 6px 4px; font-size: 12px; border: 2px solid #e0e0e0; border-radius: 6px;">
-    </div>`;
+  const display = $('fishboneDisplay');
+  display.innerHTML = renderFishboneDiagram(categoryKey, (idx) => {
+    const { name, unit } = category.labs[idx];
+    const label = escapeXML(name);
+    const units = unit ? ` · ${escapeXML(unit)}` : '';
+    return `
+      <label for="branch-${idx}">${label}</label>
+      <input type="text" id="branch-${idx}" class="fishbone-input" data-branch="${idx}"
+        data-lab="${label}" aria-describedby="branch-hint-${idx}" placeholder="Value" autocomplete="off">
+      <p class="fishbone-hint" id="branch-hint-${idx}">Place ${idx + 1}${units}</p>`;
   });
-  
-  fishboneHTML += `</div></div>`;
-  $('fishboneDisplay').innerHTML = fishboneHTML;
-  
+  display.scrollLeft = 0;
+
   // Now set up input listeners
   const inputs = document.querySelectorAll('.fishbone-input');
   inputs.forEach((input, idx) => {
@@ -142,7 +66,7 @@ function displayQuestion() {
 
     // Tab and Enter support
     input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
+      if (e.key === 'Enter' && !e.ctrlKey) {
         e.preventDefault();
         if (isAnswerComplete()) {
           handleSubmit();
@@ -186,15 +110,11 @@ function handleSubmit() {
   // Store answer
   quizAnswers[currentQuestionIndex] = userInputs;
 
-  // Check if correct
-  const isCorrect = validateFillInTheBlankAnswers(userInputs, correctLabRanges);
+  const breakdown = getFillInResultsBreakdown(userInputs, correctLabRanges);
+  const isCorrect = breakdown.correct === breakdown.total;
   quizCorrect[currentQuestionIndex] = isCorrect;
 
-  // Show feedback
   showFeedback(isCorrect);
-
-  // Show results breakdown
-  const breakdown = getFillInResultsBreakdown(userInputs, correctLabRanges);
   showResultsBreakdown(breakdown);
 
   // Highlight correct/incorrect inputs
@@ -246,21 +166,19 @@ function highlightInputs(breakdown) {
 function showResultsBreakdown(breakdown) {
   const resultsBreakdown = $('resultsBreakdown');
   const breakdownContent = $('breakdownContent');
+  const { labs } = LAB_DATA[categoryOrder[currentQuestionIndex]];
 
   resultsBreakdown.classList.add('show');
 
-  // Dynamically generate position labels based on number of details
-  const positionLabels = breakdown.details.map((_, idx) => `Place ${idx + 1}`);
   let html = '';
   breakdown.details.forEach((detail, idx) => {
     const statusClass = detail.correct ? 'correct' : 'incorrect';
     const statusIcon = detail.correct ? '✓' : '✗';
-    const position = positionLabels[idx] || `Place ${idx + 1}`;
 
     html += `
       <div class="results-item ${statusClass}">
         <div>
-          <div class="results-label">${statusIcon} ${position}</div>
+          <div class="results-label">${statusIcon} Place ${idx + 1} · ${escapeXML(labs[idx].name)}</div>
         </div>
         <div class="results-content">
           <div><strong>You entered:</strong> "${escapeXML(detail.userAnswer)}"</div>
@@ -310,7 +228,6 @@ function enableInputs() {
 // Disable/enable submit
 function disableSubmit() {
   $('submitBtn').disabled = true;
-  $('submitBtn').style.opacity = '0.5';
 }
 
 function enableSubmit() {
@@ -389,7 +306,8 @@ function handleRestart() {
   
   quizContent.style.display = 'block';
   finalResults.classList.remove('show');
-  
+
+  hideNextButton();
   displayQuestion();
   quizContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }

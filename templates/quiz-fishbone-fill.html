@@ -148,7 +148,7 @@
     }
     .fishbone-container {
       margin: 24px 0;
-      padding: 20px;
+      padding: 12px;
       background: #f9f9f9;
       border-radius: 10px;
       overflow-x: auto;
@@ -156,41 +156,62 @@
     .fishbone-diagram {
       position: relative;
       width: 100%;
-      aspect-ratio: 2 / 1;
+      min-width: var(--diagram-min-width);
+      max-width: 50rem;
+      margin-inline: auto;
     }
     .fishbone-diagram > svg {
-      position: absolute;
-      inset: 0;
+      display: block;
       width: 100%;
-      height: 100%;
-      pointer-events: none;
+      height: auto;
     }
-    .inputs-section {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 20px;
-      margin: 24px 0;
+    .fishbone-place {
+      position: absolute;
+      width: var(--field-width);
+      transform: translate(-50%, -50%);
     }
-    .input-group { display: flex; flex-direction: column; gap: 8px; }
-    .input-label { font-weight: 700; font-size: 14px; color: var(--ink); }
+    .fishbone-place label {
+      display: block;
+      width: fit-content;
+      margin-bottom: 3px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      line-height: 1rem;
+      white-space: nowrap;
+    }
+    .fishbone-hint {
+      position: absolute;
+      top: calc(100% + 3px);
+      left: 50%;
+      width: max-content;
+      margin: 0;
+      transform: translateX(-50%);
+      font-size: 0.6875rem;
+      line-height: 0.875rem;
+      color: var(--ink-soft);
+    }
     .fishbone-input {
-      padding: 12px 14px;
-      font-size: 15px;
+      display: block;
+      width: 100%;
+      min-height: 2.75rem;
+      padding: 4px 5px;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--ink);
       border: 2px solid var(--border);
       border-radius: 8px;
       background: white;
-      font-family: inherit;
-      transition: all 0.2s ease;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .fishbone-input:hover { border-color: #ff6b6b; }
+    .fishbone-input:hover:not(:disabled) { border-color: #ff6b6b; }
     .fishbone-input:focus {
       outline: none;
       border-color: #ff6b6b;
       box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
     }
-    .fishbone-input.correct { border-color: var(--green) !important; background: rgba(76, 175, 80, 0.08); }
-    .fishbone-input.incorrect { border-color: var(--danger) !important; background: rgba(244, 67, 54, 0.08); }
-    .fishbone-input:disabled { background: #f9f9f9; cursor: not-allowed; }
+    .fishbone-input:disabled { cursor: default; opacity: 1; -webkit-text-fill-color: currentColor; }
+    .fishbone-input.correct { border-color: var(--green); background: rgba(76, 175, 80, 0.08); }
+    .fishbone-input.incorrect { border-color: var(--danger); background: rgba(244, 67, 54, 0.08); }
     .feedback-section {
       display: none;
       padding: 20px;
@@ -274,7 +295,7 @@
     @media (max-width: 768px) {
       .card { padding: 20px; }
       h1 { font-size: 28px; }
-      .inputs-section { grid-template-columns: 1fr; }
+      .fishbone-container { margin-inline: -12px; padding: 8px; }
       .progress-info { flex-direction: column; align-items: flex-start; }
       .actions { flex-direction: column; }
       .btn { width: 100%; min-width: unset; }
@@ -303,7 +324,7 @@
         <a href="/category/Lab_Values" class="back-link">← Laboratory Values</a>
       </div>
       <h1>🧪 Fishbone Lab Values <span class="badge">Hard Mode</span></h1>
-      <p class="subtitle">Fill-in-the-Blank - Type the exact normal value ranges</p>
+      <p class="subtitle">Fill in the normal ranges and cutoffs</p>
     </div>
     <div class="progress-section">
       <div class="progress-info">
@@ -316,10 +337,9 @@
     <div class="card">
       <div class="content-section" id="quizContent">
         <div class="instructions">
-          <strong>Instructions:</strong> The lab names are already labeled at each place. Type the correct normal range or value for each lab (e.g., "135-145" for Na⁺). The places are numbered 1 through N from left to right. All fields must be filled before submitting.
+          Enter the normal range or cutoff for each lab. Use a hyphen for ranges (<code>10-20</code>) and an inequality sign for cutoffs (<code>&lt;=100</code>). Units are optional when typing. Fill every field before submitting. On narrow screens, swipe sideways to see the full diagram.
         </div>
-        <div class="fishbone-container" id="fishboneDisplay"></div>
-        <div class="inputs-section" id="inputsContainer"></div>
+        <div class="fishbone-container" id="fishboneDisplay" role="region" aria-label="Fishbone diagram" tabindex="0"></div>
         <div class="error-message" id="errorMessage"></div>
         <div class="feedback-section" id="feedbackSection">
           <div id="feedbackText"></div>
@@ -347,7 +367,7 @@
   
   <!-- PWA Utilities -->
   <script src="/static/js/pwa-utils.js"></script>
-  <script src="/static/fishbone-utils.js?v=3"></script>
-  <script src="/static/quiz-fishbone-fill.js?v=3"></script>
+  <script src="/static/fishbone-utils.js?v=7"></script>
+  <script src="/static/quiz-fishbone-fill.js?v=7"></script>
 </body>
 </html>
