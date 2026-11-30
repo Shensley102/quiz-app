@@ -150,37 +150,58 @@ const FISHBONE_DIAGRAMS = {
   }
 };
 
-// On phones, turn the panels upright and space the controls along the vertical axis.
-const PORTRAIT_FISHBONE_DIAGRAMS = {
+// Compact panels retain the desktop branches and answer order at phone widths.
+const COMPACT_FISHBONE_DIAGRAMS = {
   CBC: {
-    height: 416,
-    path: 'M50 112 L140 154 L230 112 M140 154 V263 M50 301 L140 263 L230 301',
-    positions: [[210, 55], [210, 198], [70, 198], [140, 348], [70, 55]]
+    height: 232,
+    fieldWidth: 70,
+    path: 'M74 6 L94 115 H182 L202 6 M74 224 L94 115 M182 115 L202 224',
+    positions: [[42, 63], [138, 45], [138, 172], [234, 113], [42, 166]]
   },
   BMP: {
-    height: 640,
-    path: 'M140 8 V380 M12 125 H268 M12 251 H268 M60 407 L140 380 L220 407',
+    height: 252,
+    fieldWidth: 46,
+    path: 'M7 114 H163 M55 22 V213 M110 22 V213 M178 21 L163 114 L174 220',
     positions: [
-      [210, 55], [70, 55], [210, 181], [70, 181], [210, 307], [70, 307],
-      [210, 443], [210, 569], [70, 569], [70, 443]
+      [28, 55], [28, 167], [83, 55], [83, 167], [138, 55], [138, 167],
+      [195, 102], [249, 102], [249, 192], [200.5, 192]
     ]
   },
   Liver: {
-    height: 616,
-    path: 'M12 125 H268 M140 125 V374 M12 374 H268',
-    positions: [[140, 55], [140, 420], [70, 181], [210, 181], [210, 307], [210, 546], [70, 546]]
+    height: 294,
+    fieldWidth: 46,
+    path: 'M58 14 V275 M166 14 V275 M58 188 H166',
+    positions: [[29, 116], [195, 111], [112, 229], [112, 127], [112, 35], [247, 58], [247, 213]]
   },
   Coagulation: {
-    height: 428,
-    path: 'M140 12 V143 M70 193 L140 143 L210 193',
-    positions: [[210, 55], [140, 250], [210, 363], [70, 55], [70, 363]]
+    height: 278,
+    fieldWidth: 58,
+    path: 'M20 132 H121 M169 23 L121 132 L178 249',
+    positions: [[55, 53], [176, 132], [235, 51], [55, 207], [235, 215]]
   },
   ABG: {
-    height: 552,
-    path: 'M74 122 L206 112 M74 232 L206 222 M74 342 L206 332 M74 452 L206 442',
-    positions: [[140, 55], [140, 165], [140, 275], [140, 385], [140, 495]]
+    height: 128,
+    fieldWidth: 46,
+    path: 'M52 110 L58 18 M107 110 L113 18 M163 110 L169 18 M218 110 L224 18',
+    positions: [[28, 64], [83, 64], [138, 64], [194, 64], [249, 64]]
   }
 };
+
+const COMPACT_LAB_NAMES = {
+  Platelets: 'Plt',
+  Creatinine: 'Cr',
+  Glucose: 'Glu',
+  'Total Ca²⁺': 'tCa²⁺',
+  'Ionized Ca²⁺': 'iCa²⁺',
+  Magnesium: 'Mg',
+  'T-Bilirubin': 'T Bili',
+  'D-Bilirubin': 'D Bili',
+  Albumin: 'Alb'
+};
+
+function getCompactLabName(name) {
+  return COMPACT_LAB_NAMES[name] ?? name;
+}
 
 function generateFishboneSVG({ width, height, strokeWidth, path }, className, aspectRatio = 'xMidYMid meet') {
   return `
@@ -193,23 +214,28 @@ function generateFishboneSVG({ width, height, strokeWidth, path }, className, as
 
 function renderFishboneDiagram(categoryKey, renderField) {
   const desktop = FISHBONE_DIAGRAMS[categoryKey];
-  const portrait = { width: 280, strokeWidth: 3, ...PORTRAIT_FISHBONE_DIAGRAMS[categoryKey] };
+  const compact = { width: 276, strokeWidth: 2.5, ...COMPACT_FISHBONE_DIAGRAMS[categoryKey] };
   const fields = desktop.positions.map(([x, y], index) => {
-    const [portraitX, portraitY] = portrait.positions[index];
+    const [compactX, compactY] = compact.positions[index];
     return `
       <div class="fishbone-place" style="--desktop-x: ${(x / desktop.width) * 100}%; --desktop-y: ${(y / desktop.height) * 100}%;
-        --portrait-x: ${(portraitX / portrait.width) * 100}%; --portrait-y: ${(portraitY / portrait.height) * 100}%;">
+        --compact-x: ${(compactX / compact.width) * 100}%; --compact-y: ${(compactY / compact.height) * 100}%;">
         ${renderField(index)}
       </div>`;
   }).join('');
 
   return `
     <div class="fishbone-diagram" data-category="${categoryKey}"
-      style="--diagram-min-width: ${desktop.minWidth}; --field-width: ${desktop.fieldWidth}; --portrait-height: ${portrait.height / 16}rem;">
+      style="--diagram-min-width: ${desktop.minWidth}; --field-width: ${desktop.fieldWidth};
+        --compact-height: ${compact.height / 16}rem; --compact-field-width: ${(compact.fieldWidth / compact.width) * 100}%;">
       ${generateFishboneSVG(desktop, 'fishbone-desktop-art')}
-      ${generateFishboneSVG(portrait, 'fishbone-portrait-art', 'none')}
+      ${generateFishboneSVG(compact, 'fishbone-compact-art', 'none')}
       ${fields}
     </div>`;
+}
+
+function isCompactFishbone(display) {
+  return display.querySelector('.fishbone-compact-art')?.getClientRects().length > 0;
 }
 
 // Escape XML special characters

@@ -41,12 +41,21 @@ function displayQuestion() {
   display.innerHTML = renderFishboneDiagram(categoryKey, (idx) => {
     const { name, unit } = category.labs[idx];
     const label = escapeXML(name);
+    const compactLabel = escapeXML(getCompactLabName(name));
     const units = unit ? ` · ${escapeXML(unit)}` : '';
     return `
-      <label for="branch-${idx}">${label}</label>
-      <input type="text" id="branch-${idx}" class="fishbone-input" data-branch="${idx}"
-        data-lab="${label}" aria-describedby="branch-hint-${idx}" placeholder="Value" autocomplete="off">
-      <p class="fishbone-hint" id="branch-hint-${idx}">Place ${idx + 1}${units}</p>`;
+      <label for="branch-${idx}">
+        <span class="fishbone-full-label">${label}</span>
+        <span class="fishbone-compact-label" aria-hidden="true">${compactLabel}</span>
+      </label>
+      <div class="fishbone-input-frame">
+        <input type="text" id="branch-${idx}" class="fishbone-input" data-branch="${idx}"
+          data-lab="${label}" aria-describedby="branch-hint-${idx}" placeholder="Value" autocomplete="off">
+      </div>
+      <p class="fishbone-hint" id="branch-hint-${idx}">
+        <span class="fishbone-full-label">Place ${idx + 1}${units}</span>
+        <span class="fishbone-compact-label" aria-hidden="true">${escapeXML(unit)}</span>
+      </p>`;
   });
   display.scrollLeft = 0;
 
@@ -126,10 +135,14 @@ function handleSubmit() {
   disableSubmit();
   showNextButton();
 
-  // Scroll to feedback
-  setTimeout(() => {
-    $('feedbackSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, 100);
+  const display = $('fishboneDisplay');
+  if (isCompactFishbone(display)) {
+    display.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else {
+    setTimeout(() => {
+      $('feedbackSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }
 }
 
 // Show feedback
@@ -255,6 +268,10 @@ function handleNext() {
     hideNextButton();
     enableInputs();
     displayQuestion();
+    const display = $('fishboneDisplay');
+    if (isCompactFishbone(display)) {
+      display.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   } else {
     showFinalResults();
   }

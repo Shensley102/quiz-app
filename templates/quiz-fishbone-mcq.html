@@ -352,7 +352,8 @@
     <div class="card">
       <div class="content-section" id="quizContent">
         <div class="instructions">
-          <strong>Instructions:</strong> Use the dropdown menus to select the correct lab names for each place of the fishbone diagram. Fill all places before submitting.
+          <span class="fishbone-full-label"><strong>Instructions:</strong> Use the dropdown menus to select the correct lab names for each place of the fishbone diagram. Fill all places before submitting.</span>
+          <span class="fishbone-compact-label" aria-hidden="true">Select a lab in every field, then submit.</span>
         </div>
         <div class="fishbone-container" id="fishboneDisplay" role="region" aria-label="Fishbone diagram" tabindex="-1"></div>
         <div class="error-message" id="errorMessage"></div>
@@ -387,7 +388,7 @@
   
   <!-- PWA Utilities -->
   <script src="/static/js/pwa-utils.js"></script>
-  <script src="/static/fishbone-utils.js?v=10"></script>
-  <script src="/static/quiz-fishbone-mcq.js?v=9"></script>
+  <script src="/static/fishbone-utils.js?v=11"></script>
+  <script src="/static/quiz-fishbone-mcq.js?v=11"></script>
 </body>
 </html>

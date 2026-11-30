@@ -1,27 +1,123 @@
-.fishbone-diagram > .fishbone-portrait-art { display: none; }
+.fishbone-diagram > .fishbone-compact-art,
+.fishbone-choice,
+.fishbone-compact-label { display: none; }
 
-@media (max-width: 768px) {
-  .container { padding-inline: 12px; }
-  .card { padding-inline: 16px; }
+@media (max-width: 768px), (max-width: 1000px) and (orientation: landscape) and (pointer: coarse) {
+  .container { padding: 8px; }
+  .header { margin-bottom: 10px; }
+  .header h1 { margin-bottom: 4px; font-size: 1.375rem; }
+  .subtitle { font-size: 0.875rem; line-height: 1.4; }
+  .nav-links { margin-bottom: 6px; }
+  .progress-section { padding: 8px 12px; margin-bottom: 10px; }
+  .progress-info { gap: 4px; margin-bottom: 5px; }
+  .progress-counter { font-size: 0.875rem; }
+  .card { padding: 12px; }
+  .instructions { margin-bottom: 10px; padding: 8px 10px; font-size: 0.75rem; line-height: 1.4; }
+  .actions { margin-top: 12px; }
   .final-results { padding-inline: 0; }
-  .fishbone-container { margin-inline: -8px; padding: 6px; overflow-x: visible; }
-  .fishbone-diagram {
-    min-width: 0;
-    max-width: 30rem;
-    height: var(--portrait-height);
-  }
+  .fishbone-container { margin: 12px -8px; padding: 4px; overflow-x: visible; }
+  .fishbone-diagram { min-width: 0; height: var(--compact-height); }
   .fishbone-diagram > .fishbone-desktop-art { display: none; }
-  .fishbone-diagram > .fishbone-portrait-art { display: block; height: 100%; }
-  .fishbone-portrait-art path { vector-effect: non-scaling-stroke; }
+  .fishbone-diagram > .fishbone-compact-art { display: block; height: 100%; }
+  .fishbone-compact-art path { vector-effect: non-scaling-stroke; }
   .fishbone-place {
-    left: var(--portrait-x);
-    top: var(--portrait-y);
-    width: 46%;
+    left: var(--compact-x);
+    top: var(--compact-y);
+    width: var(--compact-field-width);
   }
-  .fishbone-dropdown { padding-inline: 4px; }
+  .fishbone-place label {
+    min-height: 0.875rem;
+    margin-bottom: 2px;
+    font-size: clamp(0.6875rem, 2vw, 0.9375rem);
+    line-height: 0.875rem;
+  }
+  .fishbone-status {
+    font-size: clamp(0.5625rem, 1.8vw, 0.6875rem);
+    line-height: 0.875rem;
+  }
   .fishbone-review, .fishbone-hint {
+    top: calc(100% + 2px);
     max-width: 100%;
+    font-size: clamp(0.625rem, 1.7vw, 0.75rem);
+    line-height: 0.75rem;
+    text-align: center;
     overflow-wrap: anywhere;
+  }
+  .fishbone-full-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .fishbone-compact-label { display: inline; }
+  .fishbone-answer { position: relative; }
+  .fishbone-answer .fishbone-dropdown {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    opacity: 0;
+    z-index: 1;
+  }
+  .fishbone-choice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+    min-height: 2.75rem;
+    padding: 2px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: white;
+    color: var(--ink);
+    font-size: clamp(0.6875rem, 2.25vw, 1rem);
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .fishbone-choice::after {
+    content: '';
+    flex: 0 0 4px;
+    height: 4px;
+    border: solid currentColor;
+    border-width: 0 1px 1px 0;
+    transform: rotate(45deg);
+  }
+  .fishbone-dropdown:focus-visible + .fishbone-choice { outline: 2px solid var(--primary); }
+  .fishbone-dropdown.correct + .fishbone-choice {
+    border-color: var(--review-correct);
+    background: #f0fdf4;
+    color: var(--review-correct);
+  }
+  .fishbone-dropdown.incorrect + .fishbone-choice {
+    border-color: var(--review-incorrect);
+    background: #fef2f2;
+    color: var(--review-incorrect);
+  }
+  .instructions .reference-note { margin-top: 4px; }
+  .fishbone-input-frame {
+    height: 44px;
+    overflow: hidden;
+    overflow: clip;
+    border-radius: 6px;
+  }
+  .fishbone-input-frame:focus-within {
+    box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+  }
+  .fishbone-input-frame .fishbone-input {
+    width: calc(100% / 0.75);
+    height: calc(44px / 0.75);
+    padding-inline: 4px;
+    border-radius: 8px;
+    /* Keep the native font large enough to avoid iOS focus zoom. */
+    font-size: 16px;
+    transform: scale(0.75);
+    transform-origin: top left;
     text-align: center;
   }
+}
+
+@media (max-width: 375px) {
+  .header .badge { display: none; }
 }

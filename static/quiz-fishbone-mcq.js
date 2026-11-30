@@ -36,7 +36,10 @@ function displayQuestion() {
   display.scrollLeft = 0;
 
   display.querySelectorAll('.fishbone-dropdown').forEach(dropdown => {
-    dropdown.addEventListener('change', updateSubmitButton);
+    dropdown.addEventListener('change', () => {
+      dropdown.nextElementSibling.textContent = getCompactLabName(dropdown.value);
+      updateSubmitButton();
+    });
   });
 
   enableSubmit();
@@ -46,12 +49,16 @@ function renderDiagram(display, categoryKey, details) {
   const idPrefix = `${display.id}-branch`;
   display.innerHTML = renderFishboneDiagram(categoryKey, index => {
     const id = `${idPrefix}-${index}`;
+    const selection = details?.[index]?.userAnswer ?? 'Select';
     return `
       <label for="${id}">
         <span class="visually-hidden">Place ${index + 1}</span>
         <span class="fishbone-status" hidden></span>
       </label>
-      ${generateDropdownHTML(index, categoryKey, details?.[index]?.userAnswer, idPrefix)}
+      <div class="fishbone-answer">
+        ${generateDropdownHTML(index, categoryKey, selection, idPrefix)}
+        <span class="fishbone-choice" aria-hidden="true">${escapeXML(getCompactLabName(selection))}</span>
+      </div>
       <p class="fishbone-review" id="${id}-review" hidden></p>`;
   });
   if (details) showDiagramReview(display, details);
@@ -115,7 +122,9 @@ function showDiagramReview(display, details) {
     status.classList.add(result);
     status.textContent = correct ? 'Correct' : 'Incorrect';
     status.hidden = false;
-    review.textContent = `Answer · ${correctAnswer}`;
+    review.innerHTML = `
+      <span class="fishbone-full-label">Answer · ${escapeXML(correctAnswer)}</span>
+      <span class="fishbone-compact-label" aria-hidden="true">Ans · ${escapeXML(getCompactLabName(correctAnswer))}</span>`;
     review.hidden = false;
   });
 }
@@ -196,6 +205,8 @@ function handleNext() {
     currentQuestionIndex++;
     hideNextButton();
     displayQuestion();
+    const display = $('fishboneDisplay');
+    if (isCompactFishbone(display)) display.scrollIntoView({ block: 'nearest' });
   } else {
     showFinalResults();
   }

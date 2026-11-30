@@ -340,8 +340,12 @@
     <div class="card">
       <div class="content-section" id="quizContent">
         <div class="instructions">
-          Enter the normal range or cutoff for each lab. Use a hyphen for ranges (<code>10-20</code>) and an inequality sign for cutoffs (<code>&lt;=100</code>). Units are optional when typing. Fill every field before submitting.
-          <p class="reference-note" id="cbcReferenceNote" hidden>Hgb, Hct, and RBC use adult male reference ranges in this drill.</p>
+          <span class="fishbone-full-label">Enter the normal range or cutoff for each lab. Use a hyphen for ranges (<code>10-20</code>) and an inequality sign for cutoffs (<code>&lt;=100</code>). Units are optional when typing. Fill every field before submitting.</span>
+          <span class="fishbone-compact-label" aria-hidden="true">Enter each range (<code>10-20</code>) or cutoff (<code>&lt;=100</code>). Units are optional.</span>
+          <p class="reference-note" id="cbcReferenceNote" hidden>
+            <span class="fishbone-full-label">Hgb, Hct, and RBC use adult male reference ranges in this drill.</span>
+            <span class="fishbone-compact-label" aria-hidden="true">Hgb, Hct, and RBC use adult male ranges.</span>
+          </p>
         </div>
         <div class="fishbone-container" id="fishboneDisplay" role="region" aria-label="Fishbone diagram" tabindex="0"></div>
         <div class="error-message" id="errorMessage"></div>
@@ -371,7 +375,7 @@
   
   <!-- PWA Utilities -->
   <script src="/static/js/pwa-utils.js"></script>
-  <script src="/static/fishbone-utils.js?v=10"></script>
-  <script src="/static/quiz-fishbone-fill.js?v=8"></script>
+  <script src="/static/fishbone-utils.js?v=11"></script>
+  <script src="/static/quiz-fishbone-fill.js?v=11"></script>
 </body>
 </html>
