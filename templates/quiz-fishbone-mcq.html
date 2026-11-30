@@ -263,6 +263,19 @@
     .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(76, 175, 80, 0.3); }
     .btn-secondary { background: white; color: var(--primary); border: 2px solid var(--primary); }
     .btn-secondary:hover:not(:disabled) { background: var(--primary); color: white; transform: translateY(-2px); }
+    .study-values { margin-top: 24px; max-width: 36rem; }
+    .study-values h2 { margin: 0 0 8px; font-size: 18px; }
+    .study-values p { margin: 0 0 8px; color: var(--ink-soft); font-size: 14px; }
+    .study-values dl { margin: 0; font-size: 14px; }
+    .study-values dl > div {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .study-values dt { font-weight: 600; }
+    .study-values dd { margin: 0; font-variant-numeric: tabular-nums; }
     .final-results { display: none; text-align: center; padding: 40px 20px; }
     .final-results.show { display: block; }
     .score-display { font-size: 64px; font-weight: 800; color: var(--primary); margin: 20px 0; }
@@ -353,6 +366,11 @@
           <button class="btn btn-primary" id="submitBtn">Submit Answer</button>
           <button class="btn btn-secondary hidden" id="nextBtn">Next Question</button>
         </div>
+        <section class="study-values" id="studyValues" aria-labelledby="studyValuesHeading" hidden>
+          <h2 id="studyValuesHeading">Study Values</h2>
+          <p id="studyValuesContext" hidden>Hgb, Hct, and RBC use adult male reference ranges.</p>
+          <dl id="studyValueList"></dl>
+        </section>
       </div>
       <section class="final-results" id="finalResults" aria-labelledby="scoreMessage" tabindex="-1">
         <div class="score-display" id="scoreDisplay">0/5</div>
@@ -374,6 +392,6 @@
   <!-- PWA Utilities -->
   <script src="/static/js/pwa-utils.js"></script>
   <script src="/static/fishbone-utils.js?v=8"></script>
-  <script src="/static/quiz-fishbone-mcq.js?v=8"></script>
+  <script src="/static/quiz-fishbone-mcq.js?v=9"></script>
 </body>
 </html>

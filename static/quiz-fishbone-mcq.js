@@ -29,6 +29,7 @@ function displayQuestion() {
 
   // Clear previous state
   clearFeedback();
+  clearStudyValues();
 
   const display = $('fishboneDisplay');
   renderDiagram(display, categoryOrder[currentQuestionIndex]);
@@ -93,6 +94,7 @@ function handleSubmit() {
 
   disableSubmit();
   showNextButton();
+  showStudyValues(categoryKey, correctLabNames);
 
   display.focus({ preventScroll: true });
   display.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -138,6 +140,22 @@ function showFeedback(isCorrect) {
 function clearFeedback() {
   const feedbackSection = $('feedbackSection');
   feedbackSection.classList.remove('show');
+}
+
+function showStudyValues(categoryKey, labNames) {
+  const ranges = getCorrectLabRanges(categoryKey);
+  $('studyValueList').innerHTML = labNames.map((name, index) => `
+    <div>
+      <dt>${escapeXML(name)}</dt>
+      <dd>${escapeXML(ranges[index])}</dd>
+    </div>`).join('');
+  $('studyValuesContext').hidden = categoryKey !== 'CBC';
+  $('studyValues').hidden = false;
+}
+
+function clearStudyValues() {
+  $('studyValues').hidden = true;
+  $('studyValueList').replaceChildren();
 }
 
 // Show error
@@ -188,6 +206,7 @@ function showFinalResults() {
   const quizContent = $('quizContent');
   const finalResults = $('finalResults');
 
+  clearStudyValues();
   quizContent.style.display = 'none';
   finalResults.classList.add('show');
 
