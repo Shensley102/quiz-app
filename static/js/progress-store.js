@@ -19,23 +19,29 @@
   // Storage key prefix (versioned for future migrations)
   const PREFIX = 'sg:v1:';
   const ATTEMPTS_KEY     = PREFIX + 'attemptsByQuestion';
+  const CEN_ATTEMPTS_KEY = PREFIX + 'attempts:cen';
+  const RESUME_KEY       = 'study_guru_resume_v2';
   const DAILY_KEY        = PREFIX + 'dailyAnsweredCounts';
   const CATEGORY_PERF_KEY = PREFIX + 'categoryPerformance';
 
   // Mastery / Cycle keys per bank
   const MASTERED_KEYS = {
+    cen: PREFIX + 'cenMasteredIds',
     cfrn: PREFIX + 'cfrnMasteredIds',
     ccrn: PREFIX + 'ccrnMasteredIds'
   };
   const MISSED_KEYS = {
+    cen: PREFIX + 'missedIds:cen',
     cfrn: PREFIX + 'missedIds:cfrn',
     ccrn: PREFIX + 'missedIds:ccrn'
   };
   const TARGET_KEYS = {
+    cen: PREFIX + 'cenTargetDate',
     cfrn: PREFIX + 'cfrnTargetDate',
     ccrn: PREFIX + 'ccrnTargetDate'
   };
   const CYCLE_PERF_KEYS = {
+    cen: PREFIX + 'cenCyclePerf',
     cfrn: PREFIX + 'cfrnCyclePerf',
     ccrn: PREFIX + 'ccrnCyclePerf'
   };
@@ -90,13 +96,27 @@
   // CORE STORAGE FUNCTIONS
   // ============================================================
 
-  function loadAttempts() {
-    return safeJsonParse(localStorage.getItem(ATTEMPTS_KEY), {});
+  function loadAttempts(bank) {
+    return safeJsonParse(localStorage.getItem(bank === 'cen' ? CEN_ATTEMPTS_KEY : ATTEMPTS_KEY), {});
   }
 
-  function saveAttempts(attempts) {
-    try { localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(attempts)); }
+  function saveAttempts(attempts, bank) {
+    try { localStorage.setItem(bank === 'cen' ? CEN_ATTEMPTS_KEY : ATTEMPTS_KEY, JSON.stringify(attempts)); }
     catch (e) { console.error('[ProgressStore] Failed to save attempts:', e); }
+  }
+
+  function getQuizResume(bank) {
+    try {
+      return safeJsonParse(localStorage.getItem(bank === 'cen' ? RESUME_KEY + ':cen' : RESUME_KEY), null);
+    } catch { return null; }
+  }
+
+  function setQuizResume(bank, snapshot) {
+    const key = bank === 'cen' ? RESUME_KEY + ':cen' : RESUME_KEY;
+    try {
+      if (snapshot) localStorage.setItem(key, JSON.stringify(snapshot));
+      else localStorage.removeItem(key);
+    } catch (error) { console.warn('[ProgressStore] Could not save quiz session:', error); }
   }
 
   function loadDailyCounts() {
@@ -345,14 +365,22 @@
     const today = getTodayISO();
     // Reset the day AFTER the target date (today > targetDate)
     if (today > targetDate) {
-      clearMasteredIds(bank);
-      clearTargetDate(bank);
-      clearCyclePerf(bank);
-      clearMissedIds(bank);
+      resetStudyCycle(bank);
       console.log(`[ProgressStore] ${bank.toUpperCase()} study cycle reset — target date has passed`);
       return true;
     }
     return false;
+  }
+
+  function resetStudyCycle(bank) {
+    clearMasteredIds(bank);
+    clearTargetDate(bank);
+    clearCyclePerf(bank);
+    clearMissedIds(bank);
+    if (bank === 'cen') {
+      saveAttempts({}, bank);
+      setQuizResume(bank, null);
+    }
   }
 
   // ============================================================
@@ -430,13 +458,13 @@
     console.log(`[ProgressStore] Recorded ${questionCount} completed questions. Today: ${dailyCounts[today]}`);
   }
 
-  function recordQuizAttempts(questionIds) {
+  function recordQuizAttempts(questionIds, bank) {
     if (!questionIds || !Array.isArray(questionIds) || questionIds.length === 0) return;
-    const attempts = loadAttempts();
+    const attempts = loadAttempts(bank);
     for (const qId of questionIds) {
       if (qId) attempts[qId] = (attempts[qId] || 0) + 1;
     }
-    saveAttempts(attempts);
+    saveAttempts(attempts, bank);
     console.log(`[ProgressStore] Recorded attempts for ${questionIds.length} questions`);
   }
 
@@ -480,8 +508,8 @@
     return loadAttempts()[stableId] || 0;
   }
 
-  function getAttemptsMap() {
-    return loadAttempts();
+  function getAttemptsMap(bank) {
+    return loadAttempts(bank);
   }
 
   function answeredToday() {
@@ -504,6 +532,8 @@
   function clearAll() {
     try {
       localStorage.removeItem(ATTEMPTS_KEY);
+      localStorage.removeItem(CEN_ATTEMPTS_KEY);
+      setQuizResume('cen', null);
       localStorage.removeItem(DAILY_KEY);
       localStorage.removeItem(CATEGORY_PERF_KEY);
       Object.values(MASTERED_KEYS).forEach(k => localStorage.removeItem(k));
@@ -535,6 +565,9 @@
     answeredToday,
     getAttempts,
     getAttemptsMap,
+    getQuizResume,
+    setQuizResume,
+    resetStudyCycle,
     getAttemptsForQuestions,
     sortByLeastAttempted,
     getDailyHistory,

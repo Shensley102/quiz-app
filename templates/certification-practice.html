@@ -1,15 +1,17 @@
+{% set is_cen = certification == 'CEN' %}
+{% set topic = 'Domain' if is_cen else 'Category' %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>CCRN Practice System - Nurse Success Study Hub</title>
+    <title>{{ certification }} Practice System - Nurse Success Study Hub</title>
 
 
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='category-style.css') }}">
     <link rel="manifest" href="/static/manifest-nurse-study.json">
-    <meta name="theme-color" content="#e53935">
+    <meta name="theme-color" content="{{ '#08756f' if is_cen else '#e53935' }}">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -21,6 +23,15 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/nurse-study-guide/icon-180.png">
 
     <style>
+        :root {
+            --cert-rgb: {{ '8,117,111' if is_cen else '229,57,53' }};
+            --cert-dark: {{ '#075b58' if is_cen else '#c62828' }};
+            --cert-pale: {{ '#e2f4f1' if is_cen else '#ffebee' }};
+            --cert-light: {{ '#80c6be' if is_cen else '#ef9a9a' }};
+        }
+        .resume-quiz { font-weight: 600; color: var(--cert-dark); }
+        .start-comprehensive-btn:disabled { background: #666; cursor: not-allowed; }
+
         .offline-indicator {
             position: fixed; top: 0; left: 0; right: 0;
             background: linear-gradient(135deg, #ff9800, #f57c00);
@@ -38,22 +49,22 @@
             display: inline-flex; flex-direction: column; align-items: center; gap: 8px;
             padding: 16px 28px;
             background: rgba(255,255,255,0.97);
-            border: 1px solid rgba(229,57,53,0.3);
+            border: 1px solid rgba(var(--cert-rgb),0.3);
             border-radius: 16px;
-            box-shadow: 0 3px 14px rgba(229,57,53,0.1);
+            box-shadow: 0 3px 14px rgba(var(--cert-rgb),0.1);
             min-width: 320px;
         }
         .mastery-widget-header { display: flex; align-items: center; gap: 8px; }
         .mastery-widget-icon { font-size: 20px; }
         .mastery-widget-label { font-weight: 700; font-size: 14px; color: #444; }
         .mastery-widget-counts { display: flex; align-items: baseline; gap: 4px; }
-        .mastery-remaining { font-weight: 800; font-size: 28px; color: #e53935; min-width: 48px; text-align: right; }
+        .mastery-remaining { font-weight: 800; font-size: 28px; color: rgb(var(--cert-rgb)); min-width: 48px; text-align: right; }
         .mastery-separator { font-size: 16px; color: #999; }
         .mastery-total { font-size: 16px; color: #777; font-weight: 600; }
         .mastery-suffix { font-size: 13px; color: #999; margin-left: 4px; }
-        .mastery-progress-bar { width: 100%; height: 8px; background: #ffebee; border-radius: 4px; overflow: hidden; }
+        .mastery-progress-bar { width: 100%; height: 8px; background: var(--cert-pale); border-radius: 4px; overflow: hidden; }
         .mastery-progress-fill {
-            height: 100%; background: linear-gradient(90deg, #e53935, #ef9a9a);
+            height: 100%; background: linear-gradient(90deg, rgb(var(--cert-rgb)), var(--cert-light));
             border-radius: 4px; transition: width 0.4s ease;
         }
         .mastery-note { font-size: 11px; color: #aaa; font-style: italic; }
@@ -61,7 +72,7 @@
         .mastery-widget.complete .mastery-progress-fill { background: linear-gradient(90deg, #388e3c, #66bb6a); }
 
         .mastery-divider {
-            width: 100%; height: 1px; background: rgba(229,57,53,0.15); margin: 4px 0;
+            width: 100%; height: 1px; background: rgba(var(--cert-rgb),0.15); margin: 4px 0;
         }
 
         .target-section {
@@ -75,15 +86,15 @@
             font-size: 13px; font-family: inherit; color: #333; outline: none;
             transition: border-color 0.2s;
         }
-        .target-date-input:focus { border-color: #e53935; }
+        .target-date-input:focus { border-color: rgb(var(--cert-rgb)); }
         .target-set-btn {
-            padding: 4px 13px; background: #e53935; color: white; border: none;
+            padding: 4px 13px; background: rgb(var(--cert-rgb)); color: white; border: none;
             border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;
             font-family: inherit; transition: background 0.2s;
         }
-        .target-set-btn:hover { background: #c62828; }
+        .target-set-btn:hover { background: var(--cert-dark); }
         .target-active-text { font-weight: 500; color: #444; }
-        .target-active-text strong { color: #e53935; }
+        .target-active-text strong { color: rgb(var(--cert-rgb)); }
         .target-days-remaining { color: #e65100; font-weight: 700; }
         .target-days-remaining.ok { color: #388e3c; }
         .target-clear-btn {
@@ -91,7 +102,7 @@
             border: 1px solid #ddd; border-radius: 10px; font-size: 12px;
             cursor: pointer; font-family: inherit; transition: all 0.2s;
         }
-        .target-clear-btn:hover { background: #fee; color: #c62828; border-color: #c62828; }
+        .target-clear-btn:hover { background: #fee; color: var(--cert-dark); border-color: var(--cert-dark); }
         .hidden { display: none !important; }
 
         .cycle-reset-banner {
@@ -105,9 +116,9 @@
             display: inline-flex; align-items: center; justify-content: center;
             gap: 8px; padding: 8px 18px;
             background: rgba(255,255,255,0.85);
-            border: 1px solid rgba(229,57,53,0.15);
+            border: 1px solid rgba(var(--cert-rgb),0.15);
             border-radius: 50px;
-            box-shadow: 0 1px 6px rgba(229,57,53,0.08);
+            box-shadow: 0 1px 6px rgba(var(--cert-rgb),0.08);
             font-size: 13px; color: #555;
         }
         .daily-progress-widget .progress-icon,
@@ -116,7 +127,7 @@
         .weekly-progress-widget .progress-label { color: #777; font-weight: 500; }
         .daily-progress-widget .progress-value,
         .weekly-progress-widget .progress-value {
-            font-weight: 800; font-size: 16px; color: #e53935; min-width: 20px; text-align: center;
+            font-weight: 800; font-size: 16px; color: rgb(var(--cert-rgb)); min-width: 20px; text-align: center;
         }
 
         .nav-links { margin-bottom: 20px; }
@@ -146,7 +157,7 @@
         .section-description { color: #666; font-size: 0.95em; line-height: 1.6; margin-bottom: 20px; }
 
         .comprehensive-card {
-            background: linear-gradient(135deg, #e53935 0%, #c62828 100%);
+            background: linear-gradient(135deg, rgb(var(--cert-rgb)) 0%, var(--cert-dark) 100%);
             border-radius: 16px; padding: 28px; color: white; margin-bottom: 24px;
         }
         .comprehensive-card h3 { margin: 0 0 12px 0; font-size: 1.5em; display: flex; align-items: center; gap: 12px; }
@@ -175,7 +186,7 @@
         .comprehensive-length-btn:last-child  { border-radius: 0 8px 8px 0; }
         .comprehensive-length-btn:not(:last-child) { border-right: none; }
         .comprehensive-length-btn:hover:not(.active) { background: rgba(255,255,255,0.2); }
-        .comprehensive-length-btn.active { background: white; color: #c62828; border-color: white; }
+        .comprehensive-length-btn.active { background: white; color: var(--cert-dark); border-color: white; }
         .start-comprehensive-btn {
             padding: 14px 32px; background: linear-gradient(135deg, #4caf50, #388e3c);
             color: white; border: none; border-radius: 10px; font-weight: 700;
@@ -248,18 +259,18 @@
             border: 2px solid transparent; cursor: pointer;
             transition: all 0.2s ease; position: relative;
         }
-        .category-card:hover { background: #ffebee; border-color: #ef9a9a; }
+        .category-card:hover { background: var(--cert-pale); border-color: var(--cert-light); }
         .category-card.selected {
-            background: #ffebee; border-color: #e53935;
-            box-shadow: 0 4px 12px rgba(229,57,53,0.2);
+            background: var(--cert-pale); border-color: rgb(var(--cert-rgb));
+            box-shadow: 0 4px 12px rgba(var(--cert-rgb),0.2);
         }
         .category-card-header {
             display: flex; justify-content: space-between;
-            align-items: flex-start; margin-bottom: 8px;
+            align-items: flex-start; margin-bottom: 8px; padding-right: 26px;
         }
         .category-card h4 { margin: 0; font-size: 1.05em; color: #333; flex: 1; padding-right: 10px; }
         .question-count-badge {
-            background: #ffebee; color: #e53935; padding: 4px 10px;
+            background: var(--cert-pale); color: rgb(var(--cert-rgb)); padding: 4px 10px;
             border-radius: 12px; font-size: 0.8em; font-weight: 600; white-space: nowrap;
         }
         .category-card .question-count { color: #666; font-size: 0.85em; margin-bottom: 12px; }
@@ -282,7 +293,7 @@
             border: 2px solid #ccc; background: white;
             display: flex; align-items: center; justify-content: center; transition: all 0.2s;
         }
-        .category-card.selected .selection-indicator { background: #e53935; border-color: #e53935; }
+        .category-card.selected .selection-indicator { background: rgb(var(--cert-rgb)); border-color: rgb(var(--cert-rgb)); }
         .selection-indicator::after { content: ''; display: none; }
         .category-card.selected .selection-indicator::after {
             content: '✓'; display: block; color: white; font-size: 14px; font-weight: bold;
@@ -304,8 +315,8 @@
         .length-btn:first-child { border-radius: 8px 0 0 8px; }
         .length-btn:last-child  { border-radius: 0 8px 8px 0; }
         .length-btn:not(:last-child) { border-right: none; }
-        .length-btn:hover:not(.active) { background: #f5f5f5; border-color: #e53935; }
-        .length-btn.active { background: #e53935; color: white; border-color: #e53935; }
+        .length-btn:hover:not(.active) { background: #f5f5f5; border-color: rgb(var(--cert-rgb)); }
+        .length-btn.active { background: rgb(var(--cert-rgb)); color: white; border-color: rgb(var(--cert-rgb)); }
         .start-category-btn {
             padding: 14px 32px; background: linear-gradient(135deg, #4caf50, #388e3c);
             color: white; border: none; border-radius: 10px; font-weight: 700;
@@ -330,7 +341,7 @@
         @media (max-width: 768px) {
             .page-header h1 { font-size: 1.8em; }
             .section { padding: 20px; }
-            .category-grid { grid-template-columns: 1fr; }
+            .category-grid { grid-template-columns: minmax(0, 1fr); }
             .mastery-widget { min-width: unset; width: 100%; max-width: 360px; }
             .quiz-controls, .comprehensive-controls { flex-direction: column; align-items: stretch; gap: 16px; }
             .length-selector, .comprehensive-length-selector { flex-direction: column; align-items: stretch; }
@@ -338,6 +349,16 @@
             .length-btn, .comprehensive-length-btn { flex: 1; padding: 12px 16px; }
             .start-category-btn, .start-comprehensive-btn { width: 100%; }
             .target-section { flex-direction: column; align-items: center; gap: 6px; }
+        }
+
+        @media (max-width: 480px) {
+            .section-header h2, .category-card h4 { min-width: 0; overflow-wrap: anywhere; }
+            .comprehensive-card { padding: 18px; }
+            .quiz-controls, .comprehensive-controls { padding: 12px; }
+            .length-btn, .comprehensive-length-btn { min-width: 0; padding-inline: 4px; }
+            .start-category-btn, .start-comprehensive-btn { padding-inline: 12px; }
+            .category-card-header { flex-wrap: wrap; gap: 6px; }
+            .category-card h4 { flex: 1 1 10rem; }
         }
 
         @supports (padding-top: env(safe-area-inset-top)) {
@@ -357,12 +378,15 @@
 
     <div class="container">
         <div class="nav-links">
-            <a href="/" class="home-link">🏠 Nurse Success Study Hub</a><br>
+            <a href="{{ url_for('nurse_study_hub') }}" class="home-link">🏠 Nurse Success Study Hub</a><br>
             <a href="/category/Nursing_Certifications" class="back-link">← Nursing Certifications</a>
         </div>
 
         <div class="widget-container">
 
+            {% if is_cen %}
+            <a id="resumeCenQuiz" class="resume-quiz hidden" href="{{ url_for('cen_quiz', resume='true') }}">Resume CEN quiz →</a>
+            {% endif %}
             <div class="cycle-reset-banner hidden" id="cycleResetBanner">
                 🎉 Study cycle complete! Your target date passed. Set a new target to begin a fresh cycle.
             </div>
@@ -421,29 +445,32 @@
         <div class="page-header">
             <div class="page-header-top">
                 <span class="header-icon">🏅</span>
-                <h1>CCRN Practice System</h1>
+                <h1>{{ certification }} Practice System</h1>
             </div>
-            <p>Critical Care Registered Nurse exam preparation with performance tracking across all content areas</p>
+            <p>{{ credential }} exam preparation with performance tracking across all content areas</p>
         </div>
 
         <div class="section">
             <div class="section-header">
                 <span class="section-icon">🎯</span>
-                <h2>CCRN Comprehensive Quiz</h2>
+                <h2>{{ certification }} Comprehensive Quiz</h2>
             </div>
             <div class="comprehensive-card">
-                <h3>Master the CCRN</h3>
+                <h3>Master the {{ certification }}</h3>
                 <p class="card-description">
-                    Take a comprehensive practice quiz covering all CCRN exam content areas.
-                    Questions are selected from our complete {{ total_questions }}-question bank spanning all categories.
-                    Quizzes of 25+ questions include 80% new questions toward your mastery goal and 20% review from previously mastered questions.
+                    Take a comprehensive practice quiz covering all {{ certification }} exam content areas.
+                    {% if is_cen %}The {{ '{:,}'.format(total_questions) }} questions are sampled in proportion to the {{ category_stats | length }} domains in the bank.
+                    {% else %}Questions are selected from our complete {{ total_questions }}-question bank spanning all categories.{% endif %}
+                    Quizzes of 25+ questions include 80% new material and 20% review when both are available.
                 </p>
+                {% if not is_cen %}
                 <div class="info-box">
                     <h4>📊 Content Coverage</h4>
                     <p>{{ total_questions }} questions across all CCRN content categories including Cardiovascular,
                     Pulmonary, Neurological, Renal, Gastrointestinal, Endocrine, Hematologic, Infection/Sepsis,
                     Trauma/Shock, and more.</p>
                 </div>
+                {% endif %}
 
                 <div class="quiz-filter-panel">
                     <div class="filter-panel-label">Include:</div>
@@ -484,16 +511,16 @@
         <div class="section">
             <div class="section-header">
                 <span class="section-icon">📚</span>
-                <h2>Practice by CCRN Category</h2>
+                <h2>Practice by {{ certification }} {{ topic }}</h2>
             </div>
             <p class="section-description">
-                Select a category and quiz length to start focused practice. Your scores are tracked across
+                Select a {{ topic | lower }} and quiz length to start focused practice. Your scores are tracked across
                 your study cycle to help identify areas needing improvement.
             </p>
 
             <div class="category-grid" id="categoryGrid">
                 {% for category, count in category_stats.items() %}
-                <div class="category-card" data-category="{{ category }}" data-count="{{ count }}">
+                <div class="category-card" role="button" tabindex="0" aria-pressed="false" data-category="{{ category }}" data-count="{{ count }}">
                     <div class="selection-indicator"></div>
                     <div class="category-card-header">
                         <h4>{{ category }}</h4>
@@ -523,7 +550,7 @@
                     </div>
                 </div>
                 <button class="start-category-btn" id="startCategoryQuizBtn" disabled>
-                    Select a Category to Start
+                    Select a {{ topic }} to Start
                 </button>
             </div>
 
@@ -538,18 +565,19 @@
     <script src="{{ url_for('static', filename='js/pwa-utils.js') }}"></script>
 
     <script>
-        const BANK = 'ccrn';
-        let CCRN_TOTAL = {{ total_questions | default(0) }};
+        const BANK = {{ certification | lower | tojson }};
+        const quizUrl = {{ url_for('quiz', category='Nursing_Certifications', module=bank_module) | tojson }};
+        let bankTotal = {{ total_questions | default(0) }};
 
         document.addEventListener('DOMContentLoaded', async () => {
             if (!window.StudyGuruProgress) return;
 
-            if (CCRN_TOTAL === 0) {
+            if (bankTotal === 0 && BANK === 'ccrn') {
                 try {
                     const res = await fetch('/api/ccrn/count');
                     if (res.ok) {
                         const data = await res.json();
-                        if (data.count > 0) CCRN_TOTAL = data.count;
+                        if (data.count > 0) bankTotal = data.count;
                     }
                 } catch (e) {
                     console.warn('[CCRN] Could not fetch count from API:', e);
@@ -572,15 +600,15 @@
         function updateMasteryWidget() {
             if (!window.StudyGuruProgress) return;
             const masteredCount = window.StudyGuruProgress.getMasteredCount(BANK);
-            const remaining     = Math.max(0, CCRN_TOTAL - masteredCount);
-            const pct           = CCRN_TOTAL > 0 ? Math.round((masteredCount / CCRN_TOTAL) * 100) : 0;
+            const remaining     = Math.max(0, bankTotal - masteredCount);
+            const pct           = bankTotal > 0 ? Math.round((masteredCount / bankTotal) * 100) : 0;
 
             document.getElementById('masteryRemaining').textContent    = remaining;
-            document.getElementById('masteryTotal').textContent        = '/ ' + CCRN_TOTAL;
+            document.getElementById('masteryTotal').textContent        = '/ ' + bankTotal;
             document.getElementById('masteryProgressFill').style.width = pct + '%';
 
             document.getElementById('masteryWidget')
-                .classList.toggle('complete', remaining === 0 && CCRN_TOTAL > 0);
+                .classList.toggle('complete', remaining === 0 && bankTotal > 0);
         }
 
         window.addEventListener('storage', e => {
@@ -595,6 +623,17 @@
         window.addEventListener('masteryUpdated', e => {
             if (e.detail && e.detail.bank === BANK) {
                 updateMasteryWidget();
+                updateFilterCounts();
+            }
+        });
+
+        window.addEventListener('pageshow', event => {
+            if (event.persisted) {
+                updateMasteryWidget();
+                renderTargetWidget();
+                updateDailyCount();
+                updateWeeklyCount();
+                updatePerformanceBars();
                 updateFilterCounts();
             }
         });
@@ -671,17 +710,31 @@
             const store = window.StudyGuruProgress;
             if (!store) return;
 
-            const attemptsMap = store.getAttemptsMap();
+            const attemptsMap = store.getAttemptsMap(BANK);
             const missedCount = store.getMissedCount(BANK);
 
             const totalAttempted = Object.values(attemptsMap).filter(v => v > 0).length;
-            const answeredCount  = Math.min(totalAttempted, CCRN_TOTAL);
-            const newCount       = Math.max(0, CCRN_TOTAL - answeredCount);
+            const answeredCount  = Math.min(totalAttempted, bankTotal);
+            const newCount       = Math.max(0, bankTotal - answeredCount);
 
             document.getElementById('filterNewCount').textContent      = newCount;
             document.getElementById('filterAnsweredCount').textContent = answeredCount;
             document.getElementById('filterMissedCount').textContent   = missedCount;
+            if (BANK === 'cen') {
+                const eligible = (document.getElementById('filterNew').checked ? newCount : 0)
+                    + (document.getElementById('filterAnswered').checked ? answeredCount
+                       : document.getElementById('filterMissed').checked ? missedCount : 0);
+                const start = document.getElementById('startComprehensiveBtn');
+                start.disabled = eligible === 0;
+                start.textContent = eligible ? 'Start Comprehensive Quiz →' : 'No matching questions';
+                const saved = store.getQuizResume(BANK);
+                document.getElementById('resumeCenQuiz').classList.toggle('hidden', !saved);
+            }
         }
+
+        document.querySelectorAll('.filter-checkbox').forEach(input => {
+            input.addEventListener('change', updateFilterCounts);
+        });
 
         function getFilterParam() {
             const newChecked      = document.getElementById('filterNew').checked;
@@ -710,10 +763,7 @@
         });
 
         document.getElementById('startComprehensiveBtn').addEventListener('click', () => {
-            const filterParam = getFilterParam();
-            window.location.href =
-                `/quiz/Nursing_Certifications/CCRN_Comprehensive?quiz_length=${comprehensiveLength}&autostart=true` +
-                `&back_url=/category/Nursing_Certifications/CCRN&back_label=CCRN Practice System${filterParam}`;
+            window.location.href = `${quizUrl}?quiz_length=${comprehensiveLength}&autostart=true${getFilterParam()}`;
         });
 
         let selectedCategory = null;
@@ -722,11 +772,23 @@
         const startBtn = document.getElementById('startCategoryQuizBtn');
 
         document.querySelectorAll('.category-card').forEach(card => {
+            card.addEventListener('keydown', event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    card.click();
+                }
+            });
             card.addEventListener('click', () => {
                 const wasSelected = card.classList.contains('selected');
-                document.querySelectorAll('.category-card').forEach(c => c.classList.remove('selected'));
+                document.querySelectorAll('.category-card').forEach(c => {
+                    c.classList.remove('selected');
+                    c.setAttribute('aria-pressed', 'false');
+                });
                 selectedCategory = wasSelected ? null : card.dataset.category;
-                if (!wasSelected) card.classList.add('selected');
+                if (!wasSelected) {
+                    card.classList.add('selected');
+                    card.setAttribute('aria-pressed', 'true');
+                }
                 updateStartButton();
             });
         });
@@ -743,7 +805,7 @@
         function updateStartButton() {
             if (!selectedCategory) {
                 startBtn.disabled = true;
-                startBtn.textContent = 'Select a Category to Start';
+                startBtn.textContent = 'Select a {{ topic }} to Start';
                 return;
             }
             const card  = document.querySelector(`.category-card[data-category="${CSS.escape(selectedCategory)}"]`);
@@ -765,10 +827,13 @@
 
         startBtn.addEventListener('click', () => {
             if (!selectedCategory || startBtn.disabled) return;
-            window.location.href =
-                `/category/Nursing_Certifications/CCRN/category/${encodeURIComponent(selectedCategory)}` +
-                `?quiz_length=${selectedLength}&autostart=true` +
-                `&back_url=/category/Nursing_Certifications/CCRN&back_label=CCRN Practice System`;
+            const params = new URLSearchParams({ quiz_length: selectedLength, autostart: 'true' });
+            if (BANK === 'cen') {
+                params.set('domain', selectedCategory);
+                window.location.href = `${quizUrl}?${params}`;
+            } else {
+                window.location.href = `/category/Nursing_Certifications/CCRN/category/${encodeURIComponent(selectedCategory)}?${params}`;
+            }
         });
 
         function getPerformanceColor(pct) {
@@ -811,5 +876,29 @@
         }
 
         document.getElementById('resetStatsBtn').addEventListener('click', () => {
-            if (confirm('Reset CCRN performance bar data? Your mastered question count will not be affected.')) {
-                window.
+            if (confirm('Reset {{ certification }} performance bars?')) {
+                window.StudyGuruProgress.clearCyclePerf(BANK);
+                updatePerformanceBars();
+            }
+        });
+
+        document.getElementById('resetCycleBtn').addEventListener('click', () => {
+            if (confirm('Reset your {{ certification }} study cycle? This clears mastery, missed questions, domain scores, and your target date.')) {
+                window.StudyGuruProgress.resetStudyCycle(BANK);
+                updateMasteryWidget();
+                updatePerformanceBars();
+                renderTargetWidget();
+                updateFilterCounts();
+                document.getElementById('cycleResetBanner').classList.add('hidden');
+            }
+        });
+
+        function updateOfflineIndicator() {
+            document.getElementById('offlineIndicator').classList.toggle('hidden', navigator.onLine);
+        }
+        window.addEventListener('online', updateOfflineIndicator);
+        window.addEventListener('offline', updateOfflineIndicator);
+        updateOfflineIndicator();
+    </script>
+</body>
+</html>

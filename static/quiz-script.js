@@ -88,12 +88,7 @@
   // filterModes is null when param is absent (no filtering applied).
   // All-checked and none-checked both produce no param → null → full pool.
   // -----------------------------------------------------------
-  const _filterRaw = new URLSearchParams(window.location.search).get('filter');
-  const filterModes = _filterRaw ? new Set(_filterRaw.split(',')) : null;
-
-  if (filterModes) {
-    console.log('[Quiz] Filter modes active:', Array.from(filterModes).join(', '));
-  }
+  let filterModes = null;
 
   // Letter labels for options
   const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
@@ -141,6 +136,7 @@
   // Bank Detection — determines mastery tracking for CFRN/CCRN
   // -----------------------------------------------------------
   function detectBank() {
+    if (state.category === 'Nursing_Certifications' && state.moduleName === 'CEN_Question_Bank') return 'cen';
     const name = ((state.moduleName || '') + ' ' + (state.category || '')).toUpperCase();
     if (name.includes('CFRN')) return 'cfrn';
     if (name.includes('CCRN')) return 'ccrn';
@@ -428,7 +424,7 @@
     const store = getProgressStore();
     if (!store) return questions;
 
-    const attemptsMap = store.getAttemptsMap();
+    const attemptsMap = store.getAttemptsMap(bank);
     const missedIds   = store.getMissedIds(bank);  // Set<string>
 
     const wantNew      = filterModes.has('new');
@@ -450,7 +446,7 @@
 
     // If filter produces an empty pool (e.g. "missed only" but no missed IDs yet),
     // fall back to the full pool so the quiz doesn't silently fail.
-    if (filtered.length === 0) {
+    if (filtered.length === 0 && bank !== 'cen') {
       console.warn('[Quiz] Filter produced empty pool — falling back to full question bank');
       return questions;
     }
@@ -461,6 +457,35 @@
   // -----------------------------------------------------------
   // MASTERY-AWARE Question Selection
   // -----------------------------------------------------------
+
+  // Each represented domain gets its proportional share, rounded with a random
+  // offset so shorter quizzes can visit all eleven domains across sessions.
+  function sampleByDomain(pool, count, domainCounts) {
+    if (!count || pool.length <= count) return pool.slice(0, count);
+    const buckets = new Map();
+    for (const question of pool) {
+      if (!buckets.has(question.category)) buckets.set(question.category, []);
+      buckets.get(question.category).push(question);
+    }
+    const domains = shuffle([...buckets.keys()]);
+    const totalWeight = domains.reduce((sum, domain) => sum + domainCounts.get(domain), 0);
+    const offset = Math.random();
+    const picked = [];
+    let cumulativeWeight = 0;
+    let allocated = 0;
+    for (const domain of domains) {
+      cumulativeWeight += domainCounts.get(domain);
+      const through = Math.floor(count * cumulativeWeight / totalWeight + offset);
+      picked.push(...buckets.get(domain).slice(0, through - allocated));
+      allocated = through;
+    }
+    // A filter or a near-complete study cycle can exhaust individual domains.
+    if (picked.length < count) {
+      const used = new Set(picked);
+      picked.push(...pool.filter(question => !used.has(question)).slice(0, count - picked.length));
+    }
+    return picked;
+  }
 
   function selectWithMasterySplit(normalized, requested, isComprehensive, isCategoryQuiz, bank) {
     const store = getProgressStore();
@@ -482,6 +507,19 @@
     // total always equals `requested` (when enough questions exist).
     const recycledShortfall = (requested - actualNew) - actualRecycled;
     const finalActualNew    = actualNew + Math.min(recycledShortfall, newPool.length - actualNew);
+
+    if (bank === 'cen' && isComprehensive) {
+      const domainCounts = new Map();
+      for (const { category } of state.questions) {
+        domainCounts.set(category, (domainCounts.get(category) || 0) + 1);
+      }
+      const newQuestions = sampleByDomain(sortByAttemptsLocal(newPool, store), finalActualNew, domainCounts);
+      const review = sampleByDomain(shuffle(recycledPool), actualRecycled, domainCounts);
+      return shuffle([
+        ...newQuestions.map(q => ({ ...q, _isNew: true })),
+        ...review.map(q => ({ ...q, _isNew: false }))
+      ]);
+    }
 
     // -----------------------------------------------------------
     // Domain-weighted selection from the new pool (CFRN only)
@@ -571,7 +609,7 @@
 
   function sortByAttemptsLocal(questions, store) {
     if (!store || !store.getAttemptsMap) return shuffle([...questions]);
-    const attemptsMap = store.getAttemptsMap();
+    const attemptsMap = store.getAttemptsMap(detectBank());
     return [...questions].sort((a, b) => {
       const attA = attemptsMap[a.id] || 0;
       const attB = attemptsMap[b.id] || 0;
@@ -799,6 +837,10 @@
       isRetry: false
     });
 
+    if (!run.quizLength && run.bank === 'cen') {
+      window.location.replace(window.backUrl);
+      return;
+    }
     console.log('[Quiz] Starting quiz with', run.quizLength, 'questions');
     clearResumeData();
     showView('quiz');
@@ -1460,7 +1502,7 @@
 
       if (store.recordQuizAttempts) {
         const ids = run.perQuestion.map(p => p.id).filter(Boolean);
-        store.recordQuizAttempts(ids);
+        store.recordQuizAttempts(ids, run.bank);
       }
 
       const categoryResults = {};
@@ -1548,10 +1590,9 @@
   // -----------------------------------------------------------
   // Resume Support
   // -----------------------------------------------------------
-  const RESUME_KEY = 'study_guru_resume_v2';
-
   function saveResumeData() {
     if (!run) return;
+    const unanswered = run.current && !run.answered;
     const data = {
       moduleName: state.moduleName,
       category: state.category,
@@ -1560,32 +1601,28 @@
       isRetry: run.isRetry,
       bank: run.bank,
       quizLength: run.quizLength,
-      queue: run.queue,
+      search: window.location.search,
+      queue: unanswered ? [run.current, ...run.queue] : run.queue,
       missedQueue: run.missedQueue,
       missedSinceLastRequeue: run.missedSinceLastRequeue,
       mastered: Array.from(run.mastered),
       correctFirstTry: run.correctFirstTry,
       incorrectFirstTry: run.incorrectFirstTry,
       totalAttempts: run.totalAttempts,
-      questionNumber: run.questionNumber,
+      questionNumber: unanswered ? run.questionNumber - 1 : run.questionNumber,
       perQuestion: run.perQuestion.map(p => ({
         id: p.id, correct: p.correct, attempts: p.attempts, questionObj: p.questionObj
       }))
     };
-    try { localStorage.setItem(RESUME_KEY, JSON.stringify(data)); }
-    catch (e) { console.warn('[Quiz] Failed to save resume data:', e); }
+    getProgressStore()?.setQuizResume(run.bank, data);
   }
 
   function loadResumeData() {
-    try {
-      const raw = localStorage.getItem(RESUME_KEY);
-      if (!raw) return null;
-      return JSON.parse(raw);
-    } catch (e) { return null; }
+    return getProgressStore()?.getQuizResume(detectBank());
   }
 
   function clearResumeData() {
-    try { localStorage.removeItem(RESUME_KEY); } catch (e) {}
+    getProgressStore()?.setQuizResume(detectBank(), null);
   }
 
   function resumeQuiz() {
@@ -1701,6 +1738,28 @@
   // -----------------------------------------------------------
   // Initialization
   // -----------------------------------------------------------
+  function configureCenQuiz() {
+    const saved = loadResumeData();
+    const url = new URL(window.location.href);
+    const explicitResume = url.searchParams.get('resume') === 'true';
+    if (explicitResume && saved) {
+      url.search = saved.search;
+      window.history.replaceState(window.history.state, '', url);
+    }
+    const domain = url.searchParams.get('domain');
+    state.isCategoryQuiz = Boolean(domain);
+    state.isComprehensive = !domain;
+    if (domain) state.questions = state.questions.filter(question => question.category === domain);
+    const title = domain ? `CEN – ${domain}` : 'CEN Comprehensive Quiz';
+    document.getElementById('pageTitle').textContent = title;
+    document.title = `${title} - Nurse Success Study Hub`;
+    const requested = Number(url.searchParams.get('quiz_length'));
+    state.quizLength = Number.isInteger(requested) && requested > 0 ? Math.min(requested, state.questions.length) : 25;
+    state.autostart = url.searchParams.get('autostart') === 'true';
+    const reloading = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+    return saved && (explicitResume || (reloading && saved.search === url.search));
+  }
+
   function init() {
     console.log('[Quiz] Initializing...');
     cacheElements();
@@ -1720,6 +1779,14 @@
       state.quizLength = (len === 'full' || !len)
         ? state.questions.length
         : parseInt(len, 10) || 10;
+
+      const resumeCen = detectBank() === 'cen' && configureCenQuiz();
+      if (detectBank() === 'cen' && !state.questions.length) {
+        window.location.replace(window.backUrl);
+        return;
+      }
+      const requestedFilter = new URLSearchParams(window.location.search).get('filter');
+      filterModes = requestedFilter ? new Set(requestedFilter.split(',')) : null;
 
       console.log('[Quiz] Loaded preloaded data:', {
         questionCount: state.questions.length,
@@ -1750,6 +1817,10 @@
         });
       }
 
+      if (resumeCen) {
+        resumeQuiz();
+        return;
+      }
       if (state.autostart) {
         console.log('[Quiz] Auto-starting quiz...');
         if (els.launcher) { els.launcher.classList.add('hidden'); els.launcher.style.display = 'none'; }

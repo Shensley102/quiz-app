@@ -121,7 +121,7 @@
 
         .certifications-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
             gap: 28px;
             margin-bottom: 40px;
         }
@@ -227,6 +227,14 @@
             color: white;
         }
 
+        .cert-btn.cen {
+            background: #08756f;
+        }
+
+        .cert-btn.cen:hover {
+            background: #075b58;
+        }
+
         .info-section {
             margin-top: 50px;
             padding: 30px;
@@ -258,6 +266,9 @@
         }
 
         @media (max-width: 768px) {
+            .page-header h1, .header-icon {
+                font-size: clamp(1.5rem, 5.8vw, 2.5rem);
+            }
             .weekly-progress-widget {
                 padding: 8px 16px;
                 font-size: 13px;
@@ -275,7 +286,7 @@
     </div>
 
     <div class="container">
-        <a href="/" class="back-link">← Nurse Success Study Hub</a>
+        <a href="{{ url_for('nurse_study_hub') }}" class="back-link">← Nurse Success Study Hub</a>
         
         <!-- Weekly Progress Widget -->
         <div class="widget-container">
@@ -334,6 +345,26 @@
                         </div>
                     </div>
                     <a href="/category/Nursing_Certifications/CFRN" class="cert-btn cfrn">View CFRN Tests →</a>
+                </div>
+            </div>
+
+            <div class="cert-card" data-href="{{ url_for('cen_page') }}">
+                <div class="cert-card-header">
+                    <img src="/images/CEN_Header.webp" alt="CEN - Certified Emergency Nurse" class="cert-icon-img">
+                </div>
+                <div class="cert-card-body">
+                    <p>Prepare for the Certified Emergency Nurse exam with questions on emergency assessment, treatment, and professional practice. Study across all domains or focus on one at a time.</p>
+                    <div class="cert-stats">
+                        <div class="cert-stat">
+                            <span class="cert-stat-number">{{ '{:,}'.format(cen_total) }}</span>
+                            <span class="cert-stat-label">Questions</span>
+                        </div>
+                        <div class="cert-stat">
+                            <span class="cert-stat-number">MCQ</span>
+                            <span class="cert-stat-label">Format</span>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('cen_page') }}" class="cert-btn cen">View CEN Tests →</a>
                 </div>
             </div>
         </div>

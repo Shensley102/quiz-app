@@ -9,7 +9,7 @@ from math import isfinite
 from flask import Flask, render_template, request, jsonify, redirect, url_for, send_from_directory, send_file
 from pathlib import Path
 from urllib.parse import unquote
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 from io import BytesIO
 
 app = Flask(__name__, template_folder='../templates', static_folder='../static')
@@ -17,6 +17,7 @@ app = Flask(__name__, template_folder='../templates', static_folder='../static')
 # Get the base directory
 BASE_DIR = Path(__file__).parent.parent
 MODULES_DIR = BASE_DIR / 'modules'
+CEN_MODULE = 'CEN_Question_Bank'
 ACT_PROTOCOL_MANIFEST = BASE_DIR / 'static/data/act-protocols.json'
 ACT_PROTOCOL_SEARCH_INDEX = BASE_DIR / 'static/data/act-protocol-search.json'
 
@@ -79,7 +80,7 @@ CATEGORY_METADATA = {
         'display_name': 'Nursing Certifications',
         'icon': '🏆',
         'image': '/images/Nursing_Advanced_Certifications.png',
-        'description': 'CCRN, CFRN, TCEN, and other certification prep'
+        'description': 'CCRN, CFRN, and CEN certification prep'
     }
 }
 
@@ -279,6 +280,8 @@ def get_quiz_info(category, module):
     try:
         with open(module_path, 'r', encoding='utf-8') as f:
             data = json.load(f)
+        if isinstance(data, list):
+            data = {'questions': data}
         is_fill_blank = 'Fill_In_The_Blank' in module
         return {
             'name': module,
@@ -409,6 +412,10 @@ def get_cfrn_domain_totals():
 def load_ccrn_comprehensive_questions():
     path = MODULES_DIR / 'Nursing_Certifications' / 'CCRN_Comprehensive.json'
     return _load_questions_from_file(path)
+
+
+def load_cen_questions():
+    return _load_questions_from_file(MODULES_DIR / 'Nursing_Certifications' / f'{CEN_MODULE}.json')
 
 
 def get_ccrn_category_stats():
@@ -719,6 +726,12 @@ def category(category):
         if not category_exists:
             return redirect(url_for('home'))
 
+        if category == 'Nursing_Certifications':
+            return render_template('nursing-certifications.html',
+                                   cfrn_total=get_cfrn_valid_count(),
+                                   ccrn_total=get_ccrn_valid_count(),
+                                   cen_total=len(load_cen_questions()))
+
         quizzes = get_category_quizzes(category)
         metadata = CATEGORY_METADATA.get(category, {})
         category_data = {
@@ -751,14 +764,6 @@ def category(category):
 
         if category == 'Lab_Values' and has_mc and has_fb:
             return render_template('lab-values.html', quizzes=quizzes)
-
-        if category == 'Nursing_Certifications':
-            cfrn_total = get_cfrn_valid_count()
-            ccrn_total = get_ccrn_valid_count()
-            return render_template('nursing-certifications.html',
-                                   quizzes=quizzes,
-                                   cfrn_total=cfrn_total,
-                                   ccrn_total=ccrn_total)
 
         if category == 'Pharmacology':
             return render_template('pharmacology.html', quizzes=quizzes)
@@ -817,7 +822,10 @@ def ccrn_page():
     try:
         category_stats = get_ccrn_category_stats()
         total_questions = get_ccrn_valid_count()
-        return render_template('ccrn.html',
+        return render_template('certification-practice.html',
+                               certification='CCRN',
+                               credential='Critical Care Registered Nurse',
+                               bank_module='CCRN_Comprehensive',
                                category_stats=category_stats,
                                ccrn_categories=CCRN_CATEGORIES,
                                total_questions=total_questions)
@@ -862,6 +870,30 @@ def ccrn_category_quiz(category_name):
         import traceback
         traceback.print_exc()
         return jsonify({'error': str(e)}), 500
+
+
+@app.route('/category/Nursing_Certifications/CEN')
+def cen_page():
+    questions = load_cen_questions()
+    return render_template('certification-practice.html',
+                           certification='CEN',
+                           credential='Certified Emergency Nurse',
+                           bank_module=CEN_MODULE,
+                           category_stats=Counter(q['category'] for q in questions),
+                           total_questions=len(questions))
+
+
+@app.route('/quiz/Nursing_Certifications/CEN_Question_Bank')
+def cen_quiz():
+    # The cached page serves every quiz length, filter and domain, including offline.
+    # The shared runner reads those selections from the navigation URL.
+    return render_template('quiz.html',
+                           quiz_data={'questions': load_cen_questions()},
+                           module_name=CEN_MODULE,
+                           category='Nursing_Certifications',
+                           quiz_length='25',
+                           back_url=url_for('cen_page'),
+                           back_label='CEN Practice System')
 
 
 @app.route('/category/Nursing_Certifications/CFRN')

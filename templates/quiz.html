@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="description" content="Quiz - Nurse Success Study Hub">
-  <title id="pageTitle">Quiz - Nurse Success Study Hub</title>
+  <title>Quiz - Nurse Success Study Hub</title>
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/static/quiz-style.css">
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -145,7 +145,7 @@
     <div class="title-bar">
       <div>
         <div class="nav-links">
-          <a href="/" class="home-link">🏠 Nurse Success Study Hub</a><br>
+          <a href="{{ url_for('nurse_study_hub') }}" class="home-link">🏠 Nurse Success Study Hub</a><br>
           <a href="{{ back_url if back_url else '/' }}" id="backLink" class="back-link">← {{ back_label if back_label else 'Home' }}</a>
         </div>
         <h1 id="pageTitle">{{ module_name | replace('_', ' ') if module_name else 'Select a Module' }}</h1>

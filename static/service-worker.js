@@ -8,11 +8,12 @@
    - Question image caching support (NEW)
 ----------------------------------------------------------- */
 
-const CACHE_VERSION = 'v2.8.1';
+const CACHE_VERSION = 'v2.9.0';
 const CACHE_NAME = `study-guru-${CACHE_VERSION}`;
 const DATA_CACHE_NAME = `study-guru-data-${CACHE_VERSION}`;
 const ACT_SHELL_CACHE_PREFIX = 'act-protocol-shell-';
 const ACT_SHELL_CACHE_NAME = `${ACT_SHELL_CACHE_PREFIX}${CACHE_VERSION}`;
+const CEN_QUIZ_PATH = '/quiz/Nursing_Certifications/CEN_Question_Bank';
 
 // Deployment cache resets and ordinary navigation never modify saved documents.
 const ACT_SHELL_ASSETS = [
@@ -121,6 +122,7 @@ const STATIC_ASSETS = [
   '/images/Nursing_Leadership_Image.png',
   '/images/Nursing_Pharmacology_Image.png',
   '/images/Nursing_Advanced_Certifications.png',
+  '/images/CEN_Header.webp',
 ];
 
 // HTML pages to precache
@@ -141,6 +143,8 @@ const HTML_PAGES = [
   '/category/Nursing_Certifications',
   '/category/Nursing_Certifications/CCRN',
   '/category/Nursing_Certifications/CFRN',
+  '/category/Nursing_Certifications/CEN',
+  CEN_QUIZ_PATH,
 ];
 
 // NCLEX category routes
@@ -348,21 +352,21 @@ function isQuestionImage(pathname) {
 }
 
 // Network first strategy with cache fallback
-async function networkFirstWithCache(request, cacheName) {
+async function networkFirstWithCache(request, cacheName, cacheKey = request) {
   try {
     const networkResponse = await fetch(request);
 
     // Cache successful responses
     if (networkResponse.ok) {
       const cache = await caches.open(cacheName);
-      cache.put(request, networkResponse.clone());
+      await cache.put(cacheKey, networkResponse.clone()).catch(() => {});
     }
 
     return networkResponse;
   } catch (error) {
     console.log('[SW] Network failed, trying cache:', request.url);
 
-    const cachedResponse = await caches.match(request);
+    const cachedResponse = await caches.match(cacheKey);
     if (cachedResponse) {
       return cachedResponse;
     }
@@ -451,6 +455,9 @@ self.addEventListener('fetch', (event) => {
   } else if (isJsonData(pathname)) {
     // JSON data: Cache first (quiz questions don't change often)
     event.respondWith(cacheFirstWithNetwork(event.request, DATA_CACHE_NAME));
+  } else if (pathname === CEN_QUIZ_PATH) {
+    // The HTML contains the entire bank. Length, domain and filters are applied by the runner.
+    event.respondWith(networkFirstWithCache(event.request, CACHE_NAME, pathname));
   } else {
     // HTML pages and dynamic content: Network first
     event.respondWith(networkFirstWithCache(event.request, CACHE_NAME));

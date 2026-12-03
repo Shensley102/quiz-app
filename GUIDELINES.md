@@ -84,6 +84,7 @@ quiz-app/
 │   ├── Nursing_Certifications/
 │   │   ├── CCRN_Comprehensive.json
 │   │   ├── CFRN_Question_Bank.json
+│   │   ├── CEN_Question_Bank.json
 │   │   └── EKG_Question_Bank.json
 │   ├── Patient_Care_Management/
 │   │   ├── Module_1.json  through  Module_4.json
@@ -111,7 +112,7 @@ quiz-app/
 │   ├── quiz-fishbone-mcq.html
 │   ├── quiz-fishbone-fill.html
 │   ├── NCLEX-Landing.html    # NCLEX category system
-│   ├── ccrn.html             # CCRN practice system
+│   ├── certification-practice.html  # CCRN and CEN practice systems
 │   ├── cfrn.html             # CFRN practice system
 │   ├── adult-health.html     # Adult Health module system
 │   ├── lab-values.html
@@ -334,6 +335,8 @@ All routes are defined in `api/index.py`.
 | `/category/Nursing_Certifications/CCRN/category/<category_name>` | `ccrn_category_quiz()` | CCRN filtered quiz |
 | `/category/Nursing_Certifications/CFRN` | `cfrn_page()` | CFRN practice system landing |
 | `/category/Nursing_Certifications/CFRN/category/<category_name>` | `cfrn_category_quiz()` | CFRN filtered quiz |
+| `/category/Nursing_Certifications/CEN` | `cen_page()` | CEN practice system and domain counts |
+| `/quiz/Nursing_Certifications/CEN_Question_Bank` | `cen_quiz()` | CEN comprehensive or focused quiz (`domain` query parameter) |
 | `/category/Adult_Health/module/<int:module_num>` | `adult_health_module_quiz()` | Adult Health module quiz (1–5) |
 | `/category/Adult_Health/module/comprehensive` | `adult_health_comprehensive_quiz()` | All Adult Health questions combined |
 | `/category/Pharmacology/Comprehensive` | `pharmacology_comprehensive()` | Pharm comprehensive quizzes |
@@ -370,7 +373,7 @@ All routes are defined in `api/index.py`.
 | `Lab_Values` | Laboratory Values | Includes fill-in-the-blank variant |
 | `Patient_Care_Management` | Patient Care Management | Module 1–4 + learning questions |
 | `Pharmacology` | Pharmacology | 17 category files + 4 comprehensive quizzes |
-| `Nursing_Certifications` | Nursing Certifications | CCRN, CFRN, EKG |
+| `Nursing_Certifications` | Nursing Certifications | CCRN, CFRN, CEN, EKG |
 
 ### NCLEX Category Weights (official NCLEX-RN Test Plan)
 
